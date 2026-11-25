@@ -1,0 +1,39 @@
+<!doctype html>
+<html class="dark h-full w-full" lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#140c1e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <title>MagicMotion · Metal Magic #23362</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=Cinzel+Decorative:wght@900&display=swap"
+    />
+    <link rel="icon" type="image/svg+xml" href="/mm-logo.svg" />
+    <link rel="alternate icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Applies the saved theme before first paint; state/theme.svelte.ts owns it after. -->
+    <script>
+      try {
+        const theme = (localStorage.getItem("theme") || "").replaceAll('"', "");
+        const dark =
+          theme === "light"
+            ? false
+            : theme === "system"
+              ? matchMedia("(prefers-color-scheme: dark)").matches
+              : true;
+        document.documentElement.classList.toggle("dark", dark);
+      } catch {}
+    </script>
+  </head>
+  <body class="h-full w-full">
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

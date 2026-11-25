@@ -1,0 +1,22 @@
+{
+  "name": "MagicMotion — Metal Magic #23362",
+  "short_name": "MagicMotion",
+  "description": "Metal Magic FTC #23362 autonomous path planner, built on the Pedro Pathing Visualizer.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#140c1e",
+  "theme_color": "#140c1e",
+  "icons": [
+    {
+      "src": "/mm-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

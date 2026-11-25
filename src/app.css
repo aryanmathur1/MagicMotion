@@ -1,0 +1,333 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Metal Magic FTC #23362 — brand purple, silver, a little gold
+   (palette from metalmagicftc.org). */
+@theme {
+  --color-primary: #8b4fe0;
+  --color-brand: #4e2379;
+  --color-lilac: #c4a1f5;
+  --color-silver: #cfccd6;
+  --color-gold: #f2c94c;
+  --color-danger: #ef3b5c;
+  --color-warning: #f2c94c;
+  --color-success: #34d399;
+  --color-accent-foreground: #fdfbff;
+  --color-surface-dark: #1d1329;
+  --font-sans:
+    "Archivo", "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-display: "Cinzel Decorative", "Archivo", serif;
+}
+
+:root {
+  --base: #f3f0f7;
+  --surface: #fdfbff;
+  --border: #4e237926;
+  --body: #6a5c80;
+  --heading: #140c1e;
+  --gradient-base:
+    radial-gradient(60% 40% at 50% 0, #7a3fd01a, #0000),
+    radial-gradient(40% 30% at 85% 20%, #f2c94c14, #0000),
+    radial-gradient(40% 30% at 10% 70%, #7a3fd00f, #0000);
+  color-scheme: light;
+}
+
+.dark {
+  --base: #140c1e;
+  --surface: var(--color-surface-dark);
+  --border: #4a3863a6;
+  --body: #b6aac7;
+  --heading: #f5f1fa;
+  --gradient-base:
+    radial-gradient(60% 45% at 50% 0, #7a3fd033, #0000),
+    radial-gradient(35% 30% at 90% 15%, #f2c94c12, #0000),
+    radial-gradient(45% 35% at 5% 75%, #4e237940, #0000);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-base: var(--base);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-body: var(--body);
+  --color-heading: var(--heading);
+}
+
+@layer base {
+  body {
+    @apply bg-base text-heading font-sans antialiased;
+    background-image: var(--gradient-base);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+
+  ::selection {
+    @apply bg-primary/25;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  input,
+  textarea,
+  select {
+    color: var(--heading);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-body/70;
+  }
+
+  input[type="range"],
+  input[type="checkbox"],
+  input[type="radio"] {
+    @apply accent-primary;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--body) 35%, transparent)
+      transparent;
+  }
+}
+
+img[alt="Field"],
+img[alt="Robot"] {
+  pointer-events: none !important;
+  -webkit-user-drag: none !important;
+}
+
+/* Field markers take focus on click only to receive pointer events; no ring. */
+svg [role="button"]:focus {
+  outline: none;
+}
+
+[id^="selected-point-"] {
+  pointer-events: none !important;
+}
+
+.desktop-grid {
+  display: grid;
+  /* Left panel, divider, field, divider, right panel. minmax(0, …) lets a
+     narrow window shrink the panels instead of overflowing. */
+  grid-template-columns:
+    minmax(0, var(--left-panel-width, 280px)) 18px minmax(0, 1fr)
+    18px minmax(0, var(--right-panel-width, 360px));
+  align-items: stretch;
+}
+
+.panel-divider {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+.panel-divider-grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0;
+  border-radius: 0.75rem;
+  color: var(--body);
+  cursor: ew-resize;
+}
+
+.panel-divider-grip--restore {
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--heading) 5%, var(--surface));
+  cursor: pointer;
+}
+
+.panel-divider-grip:hover {
+  background: color-mix(in srgb, var(--heading) 8%, transparent);
+}
+
+.panel-divider-line {
+  width: 2px;
+  height: 48px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--body) 35%, transparent);
+}
+
+/* The playback scrubber: an invisible track over the drawn one, with a purple-and-gold thumb. */
+.slider {
+  background: transparent;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  background: transparent;
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -0.25rem;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--color-gold);
+  border-radius: 999px;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--color-primary) 25%, transparent);
+  cursor: pointer;
+}
+
+.slider::-moz-range-track {
+  height: 0.5rem;
+  background: transparent;
+}
+
+.slider::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--color-gold);
+  border-radius: 999px;
+  background: var(--color-primary);
+  cursor: pointer;
+}
+
+/* Text drawn over the field image, which looks the same in either theme. */
+.field-label {
+  fill: white;
+  stroke: rgb(0 0 0 / 0.75);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* Highlighted code carries both themes as variables; show the page's. */
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+}
+
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark);
+}
+
+.code-export .shiki {
+  min-height: 100%;
+  padding: 1rem 1.25rem;
+  background: var(--base);
+  font-family: var(--font-mono);
+}
+
+/* ---------- Metal Magic chrome ---------- */
+
+/* A thin purple-to-gold rule under the header, like the team site's accents. */
+.mm-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-brand) 15%,
+    var(--color-primary) 50%,
+    var(--color-gold) 85%,
+    transparent
+  );
+  opacity: 0.85;
+}
+
+.mm-wordmark {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  background: linear-gradient(
+    100deg,
+    var(--heading) 30%,
+    var(--color-lilac) 70%,
+    var(--color-gold)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.mm-logo {
+  border-radius: 0.5rem;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-gold) 45%, transparent),
+    0 4px 14px -4px color-mix(in srgb, var(--color-primary) 70%, transparent);
+}
+
+.mm-tabbar {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.mm-tab--active {
+  background: var(--base);
+  box-shadow: inset 0 2px 0 0 var(--color-primary);
+}
+
+.mm-drop-before {
+  box-shadow: inset 2px 0 0 0 var(--color-gold);
+}
+
+.mm-drop-after {
+  box-shadow: inset -2px 0 0 0 var(--color-gold);
+}
+
+.mm-fork-button {
+  color: var(--color-accent-foreground);
+  background: linear-gradient(135deg, var(--color-brand), var(--color-primary));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-gold) 35%, transparent);
+}
+
+.mm-fork-button:hover {
+  filter: brightness(1.12);
+}
+
+.mm-variants {
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-primary) 7%, transparent),
+      transparent 60%
+    ),
+    color-mix(in srgb, var(--base) 60%, transparent);
+}
+
+.mm-variant-badge {
+  color: var(--color-gold);
+  background: color-mix(in srgb, var(--color-brand) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
+}
+
+.mm-variant-badge:hover {
+  background: var(--color-brand);
+}
+
+.mm-kbd {
+  display: inline-block;
+  padding: 0 0.3rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--heading);
+}
+
+/* The team mark, faint behind the field panel. */
+.mm-watermark {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.9rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.45rem;
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 150ms;
+}
