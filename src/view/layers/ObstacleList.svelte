@@ -15,7 +15,7 @@
       class={[
         "flex h-7 items-center gap-2 rounded-md px-2 text-left text-sm transition",
         selected
-          ? "bg-primary/12 text-heading ring-1 ring-primary/50 ring-inset"
+          ? "bg-raised text-heading shadow-[inset_2px_0_0_var(--label)]"
           : "text-body hover:bg-body/8",
       ]}
       onclick={() => editor.selectShape(shape.id)}

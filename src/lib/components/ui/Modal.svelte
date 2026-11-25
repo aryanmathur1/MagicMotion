@@ -46,13 +46,13 @@
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
     transition:fade={{ duration: BACKDROP_MS, easing: cubicInOut }}
-    class="fixed inset-0 z-2000 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+    class="fixed inset-0 z-2000 flex items-center justify-center bg-[#0b0612]/70"
     onclick={handleBackdropClick}
   >
     <div
       transition:fly={{ duration: PANEL_MS, easing: cubicInOut, y: -20 }}
       class={[
-        "rounded-2xl border border-border bg-surface text-body shadow-xl",
+        "rounded-lg border border-border bg-surface text-body shadow-[0_24px_60px_-20px_rgb(0_0_0/0.6)]",
         panelClass,
       ]}
       role="dialog"

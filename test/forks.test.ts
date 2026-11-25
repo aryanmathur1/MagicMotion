@@ -138,3 +138,32 @@ describe("bug fixes", () => {
     expect(project.doc.lines.map((line) => line.id)).toEqual([a.id]);
   });
 });
+
+describe("scenarios", () => {
+  it("switches every fork sharing a variant name at once", async () => {
+    const { applyScenario, scenariosOf, renameVariant } =
+      await import("../src/model/forks");
+    const project = store();
+    project.apply(addSegment(createSegment(30, 30)));
+    const [a, b] = project.doc.lines.map((line) => line.id);
+    for (const id of [a, b]) {
+      project.apply(forkPath(id, "Alternate"));
+      const fork = forkOf(project.doc, id)!;
+      project.apply(renameVariant(id, fork.variants[0].id, "Normal"));
+      project.apply(
+        updatePoint({ kind: "path", lineId: id, index: 0 }, { x: 70 }),
+      );
+    }
+    expect(scenariosOf(project.doc).map((s) => [s.name, s.active])).toEqual([
+      ["Normal", false],
+      ["Alternate", true],
+    ]);
+    project.apply(applyScenario("Normal"));
+    expect(endOf(project, a).x).not.toBe(70);
+    expect(endOf(project, b).x).not.toBe(70);
+    expect(scenariosOf(project.doc)[0].active).toBe(true);
+    project.apply(applyScenario("Alternate"));
+    expect(endOf(project, a).x).toBe(70);
+    expect(endOf(project, b).x).toBe(70);
+  });
+});

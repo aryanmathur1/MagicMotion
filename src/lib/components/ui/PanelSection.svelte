@@ -25,7 +25,7 @@
   <div class="flex h-8 items-center gap-1 px-1">
     <button
       type="button"
-      class="flex min-w-0 flex-1 items-center gap-1.5 text-left text-xs font-semibold tracking-wide text-body uppercase transition hover:text-heading"
+      class="mm-label flex min-w-0 flex-1 items-center gap-1.5 text-left transition hover:text-heading"
       aria-expanded={open}
       onclick={() => (open = !open)}
     >

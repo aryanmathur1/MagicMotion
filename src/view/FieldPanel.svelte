@@ -9,10 +9,7 @@
     type PointAddress,
   } from "../model/commands";
   import { atomicSegments, segmentStartById } from "../utils/pathTraversal";
-  import { forkOf, forkPath } from "../model/forks";
-
-  /** Metal Magic lilac, for the variants that aren't being driven. */
-  const VARIANT_GHOST_COLOR = "#c4a1f5";
+  import { applyScenario, forkPath } from "../model/forks";
   import { robotFootprint } from "../model/collision";
   import { generateGhostPathPoints, generateOnionLayers } from "../model/sweep";
   import { robotPoseAt } from "../sim/pose";
@@ -26,7 +23,6 @@
   import type { Overlays } from "../state/overlays.svelte";
   import ContextMenu from "../lib/components/ui/ContextMenu.svelte";
   import type { MenuEntry } from "../lib/components/ui/menu";
-  import { surfaceClass } from "../lib/components/ui/styles";
   import FieldMapImage from "../lib/components/FieldMapImage.svelte";
   import FieldLoadingOverlay from "../lib/components/FieldLoadingOverlay.svelte";
   import RobotSprite from "../lib/components/RobotSprite.svelte";
@@ -80,23 +76,34 @@
   let { x, y } = $derived(viewport);
 
   let doc = $derived(project.doc);
-  /** The selected segment's inactive variants, drawn faintly for comparison. */
-  let variantGhosts = $derived.by(() => {
-    const lineId = editor.selectedLineId;
-    const fork = forkOf(doc, lineId);
-    if (!fork || !lineId) return [];
-    const start = segmentStartById(doc.startPoint, doc.lines, lineId);
-    if (!start) return [];
-    return fork.variants
-      .filter((variant) => variant.id !== fork.activeId)
-      .map((variant) => ({
-        id: variant.id,
-        start: { x: start.x, y: start.y, headingDeg: 0 },
-        // Drawn as "locked" so PathStrokes dashes it.
-        path: { ...variant.path, locked: true },
-        color: VARIANT_GHOST_COLOR,
-      }));
-  });
+  /**
+   * Every variant that isn't being driven, drawn dotted and faded in its own
+   * colour. Each one starts where its own scenario would put it: switching to
+   * that variant's name also switches the paths before it that share it.
+   */
+  let variantGhosts = $derived.by(() =>
+    Object.entries(doc.forks ?? {}).flatMap(([lineId, fork]) =>
+      fork.variants
+        .filter((variant) => variant.id !== fork.activeId)
+        .flatMap((variant) => {
+          const scenario = applyScenario(variant.name)(doc);
+          const start = segmentStartById(
+            scenario.startPoint,
+            scenario.lines,
+            lineId,
+          );
+          if (!start) return [];
+          return [
+            {
+              id: variant.id,
+              start: { x: start.x, y: start.y, headingDeg: 0 },
+              path: { ...variant.path, locked: false },
+              focused: editor.selectedLineId === lineId,
+            },
+          ];
+        }),
+    ),
+  );
   let obstaclesOn = $derived(Boolean(settings.experimentalFeatures?.obstacles));
   let fieldMapSrc = $derived(fieldMapSource(settings, scheme));
   let robotImageSrc = $derived(settings.robotImage || "/robot.png");
@@ -388,9 +395,9 @@
   }
 </script>
 
-<main class={[surfaceClass, "flex min-h-0 flex-col gap-2 p-2"]}>
+<main class="flex min-h-0 flex-col gap-2 bg-base p-3">
   <div
-    class="relative flex min-h-0 flex-1 items-center justify-center rounded-xl bg-body/10"
+    class="relative flex min-h-0 flex-1 items-center justify-center rounded-md bg-base"
     bind:clientWidth={stageWidth}
     bind:clientHeight={stageHeight}
   >
@@ -600,8 +607,9 @@
                 startPoint={ghost.start}
                 lines={[ghost.path]}
                 idPrefix={`variant-${ghost.id}`}
-                color={ghost.color}
-                opacity={0.85}
+                dash="0.01 1.5"
+                opacity={ghost.focused ? 0.9 : 0.6}
+                honorLocked={false}
               />
             {/each}
             <PathStrokes

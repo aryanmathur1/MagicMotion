@@ -2,52 +2,62 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Metal Magic FTC #23362 — brand purple, silver, a little gold
-   (palette from metalmagicftc.org). */
+/* Metal Magic FTC #23362: the team site's palette, type and flat, square-edged
+   chrome (metalmagicftc.org). Ink backgrounds, 1px lines, lilac accents. */
 @theme {
-  --color-primary: #8b4fe0;
   --color-brand: #4e2379;
+  --color-brand-bright: #7a3fd0;
   --color-lilac: #c4a1f5;
   --color-silver: #cfccd6;
   --color-gold: #f2c94c;
-  --color-danger: #ef3b5c;
+  --color-danger: #ef4d6b;
   --color-warning: #f2c94c;
-  --color-success: #34d399;
-  --color-accent-foreground: #fdfbff;
+  --color-success: #4ade80;
   --color-surface-dark: #1d1329;
-  --font-sans:
-    "Archivo", "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --font-display: "Cinzel Decorative", "Archivo", serif;
+
+  /* The site uses a 4px radius almost everywhere. */
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 6px;
 }
 
 :root {
   --base: #f3f0f7;
-  --surface: #fdfbff;
-  --border: #4e237926;
-  --body: #6a5c80;
+  --surface: #ffffff;
+  --raised: #ebe5f2;
+  --border: #d9d0e4;
+  --body: #5f5274;
   --heading: #140c1e;
-  --gradient-base:
-    radial-gradient(60% 40% at 50% 0, #7a3fd01a, #0000),
-    radial-gradient(40% 30% at 85% 20%, #f2c94c14, #0000),
-    radial-gradient(40% 30% at 10% 70%, #7a3fd00f, #0000);
+  --primary: #4e2379;
+  --on-primary: #ffffff;
+  --label: #4e2379;
   color-scheme: light;
 }
 
 .dark {
   --base: #140c1e;
-  --surface: var(--color-surface-dark);
-  --border: #4a3863a6;
+  --surface: #1d1329;
+  --raised: #291c3a;
+  --border: #3b2c50;
   --body: #b6aac7;
   --heading: #f5f1fa;
-  --gradient-base:
-    radial-gradient(60% 45% at 50% 0, #7a3fd033, #0000),
-    radial-gradient(35% 30% at 90% 15%, #f2c94c12, #0000),
-    radial-gradient(45% 35% at 5% 75%, #4e237940, #0000);
+  --primary: #c4a1f5;
+  --on-primary: #140c1e;
+  --label: #c4a1f5;
   color-scheme: dark;
 }
 
 @theme inline {
+  --color-primary: var(--primary);
+  --color-accent-foreground: var(--on-primary);
+  --color-raised: var(--raised);
+  --color-label: var(--label);
   --color-base: var(--base);
   --color-surface: var(--surface);
   --color-border: var(--border);
@@ -58,9 +68,11 @@
 @layer base {
   body {
     @apply bg-base text-heading font-sans antialiased;
-    background-image: var(--gradient-base);
-    background-attachment: fixed;
-    background-repeat: no-repeat;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
   }
 
   ::selection {
@@ -112,11 +124,11 @@ svg [role="button"]:focus {
 
 .desktop-grid {
   display: grid;
-  /* Left panel, divider, field, divider, right panel. minmax(0, …) lets a
-     narrow window shrink the panels instead of overflowing. */
+  /* Left panel, divider, field, divider, right panel, flush edge to edge.
+     minmax(0, …) lets a narrow window shrink the panels instead of overflowing. */
   grid-template-columns:
-    minmax(0, var(--left-panel-width, 280px)) 18px minmax(0, 1fr)
-    18px minmax(0, var(--right-panel-width, 360px));
+    minmax(0, var(--left-panel-width, 280px)) 6px minmax(0, 1fr)
+    6px minmax(0, var(--right-panel-width, 360px));
   align-items: stretch;
 }
 
@@ -124,7 +136,7 @@ svg [role="button"]:focus {
   display: flex;
   align-items: stretch;
   justify-content: center;
-  padding: 0 4px;
+  background: var(--base);
 }
 
 .panel-divider-grip {
@@ -133,29 +145,30 @@ svg [role="button"]:focus {
   justify-content: center;
   width: 100%;
   padding: 0;
-  border-radius: 0.75rem;
   color: var(--body);
   cursor: ew-resize;
+  transition: background-color 140ms ease;
 }
 
 .panel-divider-grip--restore {
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--heading) 5%, var(--surface));
+  background: var(--surface);
+  border-inline: 1px solid var(--border);
   cursor: pointer;
+  font-size: 0.75rem;
 }
 
 .panel-divider-grip:hover {
-  background: color-mix(in srgb, var(--heading) 8%, transparent);
+  background: color-mix(in srgb, var(--label) 35%, transparent);
 }
 
 .panel-divider-line {
   width: 2px;
-  height: 48px;
+  height: 32px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--body) 35%, transparent);
+  background: var(--border);
 }
 
-/* The playback scrubber: an invisible track over the drawn one, with a purple-and-gold thumb. */
+/* The playback scrubber: an invisible track over the drawn one, with a lilac thumb. */
 .slider {
   background: transparent;
 }
@@ -170,7 +183,7 @@ svg [role="button"]:focus {
   margin-top: -0.25rem;
   width: 1rem;
   height: 1rem;
-  border: 2px solid var(--color-gold);
+  border: 2px solid var(--base);
   border-radius: 999px;
   background: var(--color-primary);
   box-shadow: 0 0 0 3px
@@ -186,7 +199,7 @@ svg [role="button"]:focus {
 .slider::-moz-range-thumb {
   width: 1rem;
   height: 1rem;
-  border: 2px solid var(--color-gold);
+  border: 2px solid var(--base);
   border-radius: 999px;
   background: var(--color-primary);
   cursor: pointer;
@@ -221,53 +234,42 @@ svg [role="button"]:focus {
 
 /* ---------- Metal Magic chrome ---------- */
 
-/* A thin purple-to-gold rule under the header, like the team site's accents. */
-.mm-header::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -1px 0;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--color-brand) 15%,
-    var(--color-primary) 50%,
-    var(--color-gold) 85%,
-    transparent
-  );
-  opacity: 0.85;
+/* Eyebrow labels, as on the team site: mono, uppercase, lilac. */
+.mm-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--label);
 }
 
-.mm-wordmark {
-  font-family: var(--font-display);
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  background: linear-gradient(
-    100deg,
-    var(--heading) 30%,
-    var(--color-lilac) 70%,
-    var(--color-gold)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Archivo stretched wide and heavy, the site's heading voice. */
+.mm-display {
+  font-stretch: 125%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 1.05;
 }
 
 .mm-logo {
-  border-radius: 0.5rem;
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--color-gold) 45%, transparent),
-    0 4px 14px -4px color-mix(in srgb, var(--color-primary) 70%, transparent);
+  border-radius: 50%;
 }
 
-.mm-tabbar {
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  backdrop-filter: blur(10px);
+/* Tabs read like the site's nav links: muted, white when current, lilac underline. */
+.mm-tab {
+  color: var(--body);
+  font-weight: 600;
+}
+
+.mm-tab:hover {
+  color: var(--heading);
 }
 
 .mm-tab--active {
-  background: var(--base);
-  box-shadow: inset 0 2px 0 0 var(--color-primary);
+  color: var(--heading);
+  box-shadow: inset 0 -2px 0 var(--label);
 }
 
 .mm-drop-before {
@@ -278,56 +280,52 @@ svg [role="button"]:focus {
   box-shadow: inset -2px 0 0 0 var(--color-gold);
 }
 
-.mm-fork-button {
-  color: var(--color-accent-foreground);
-  background: linear-gradient(135deg, var(--color-brand), var(--color-primary));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-gold) 35%, transparent);
+/* Solid lilac call-to-action that goes white on hover, like "Donate". */
+.mm-cta {
+  background: var(--color-primary);
+  color: var(--on-primary);
+  font-weight: 700;
+  transition: background-color 160ms ease;
 }
 
-.mm-fork-button:hover {
-  filter: brightness(1.12);
-}
-
-.mm-variants {
-  background:
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-primary) 7%, transparent),
-      transparent 60%
-    ),
-    color-mix(in srgb, var(--base) 60%, transparent);
+.mm-cta:hover {
+  background: var(--heading);
+  color: var(--base);
 }
 
 .mm-variant-badge {
-  color: var(--color-gold);
-  background: color-mix(in srgb, var(--color-brand) 55%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
+  color: var(--label);
+  border: 1px solid var(--border);
 }
 
 .mm-variant-badge:hover {
-  background: var(--color-brand);
+  border-color: var(--label);
 }
 
 .mm-kbd {
   display: inline-block;
   padding: 0 0.3rem;
   border: 1px solid var(--border);
-  border-bottom-width: 2px;
-  border-radius: 0.3rem;
+  border-radius: 3px;
   font-family: var(--font-mono);
   font-size: 0.68rem;
   color: var(--heading);
 }
 
-/* The team mark, faint behind the field panel. */
+/* Square check bullets, from the site's lists. */
+.mm-bullet {
+  width: 7px;
+  height: 7px;
+  background: var(--label);
+}
+
+/* The team mark, faint in the field panel's corner. */
 .mm-watermark {
   position: absolute;
   right: 0.9rem;
   bottom: 0.9rem;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 0.45rem;
-  opacity: 0.55;
+  width: 2rem;
+  height: 2rem;
+  opacity: 0.5;
   pointer-events: none;
-  transition: opacity 150ms;
 }

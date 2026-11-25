@@ -16,7 +16,6 @@
   import { useProject } from "../../state/project.svelte";
   import IconButton from "../../lib/components/ui/IconButton.svelte";
   import Button from "../../lib/components/ui/Button.svelte";
-  import { labelClass } from "../../lib/components/ui/styles";
 
   interface Props {
     line: AtomicPath;
@@ -67,12 +66,10 @@
   }
 </script>
 
-<div
-  class="mm-variants flex flex-col gap-2 rounded-xl border border-border p-2.5"
->
+<div class="flex flex-col gap-2 border-t border-border pt-3">
   <div class="flex items-center justify-between gap-2">
-    <span class={[labelClass, "flex items-center gap-1.5"]}>
-      <GitBranch class="size-3.5 text-gold" />
+    <span class="mm-label flex items-center gap-1.5">
+      <GitBranch class="size-3.5" />
       Variants
       {#if fork}
         <span class="font-mono text-[10px] opacity-70">{variants.length}</span>
@@ -104,10 +101,10 @@
         {@const active = variant.id === fork.activeId}
         <li
           class={[
-            "group flex items-center gap-2 rounded-lg border px-2 py-1.5 text-xs transition",
+            "group flex items-center gap-2 rounded-md border px-2 py-1.5 text-xs transition",
             active
-              ? "border-primary/60 bg-primary/12 text-heading"
-              : "border-transparent text-body hover:bg-primary/6",
+              ? "border-primary bg-raised text-heading"
+              : "border-border text-body hover:border-body/60",
           ]}
         >
           <button
@@ -122,7 +119,7 @@
             <span
               class={[
                 "grid size-3.5 shrink-0 place-items-center rounded-full border",
-                active ? "border-primary bg-primary" : "border-body/50",
+                active ? "border-primary" : "border-body/50",
               ]}
             >
               {#if active}<span class="size-1.5 rounded-full bg-white"
@@ -131,7 +128,7 @@
             {#if editingId === variant.id}
               <input
                 id={`variant-name-${variant.id}`}
-                class="w-full min-w-0 rounded bg-base px-1 py-0.5 text-xs text-heading outline-none ring-1 ring-primary"
+                class="w-full min-w-0 rounded-sm border border-primary bg-base px-1 py-0.5 text-xs text-heading outline-none"
                 bind:value={draft}
                 onclick={(event) => event.stopPropagation()}
                 onkeydown={(event) => {

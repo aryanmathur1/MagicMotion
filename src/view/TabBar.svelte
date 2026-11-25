@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { GitBranch, GitFork, Plus, X } from "@lucide/svelte";
+  import { GitBranch, X } from "@lucide/svelte";
   import { tick } from "svelte";
   import type { Workspace } from "../state/workspace.svelte";
 
@@ -50,12 +50,12 @@
 </script>
 
 <div
-  class="mm-tabbar fixed inset-x-0 top-14 z-90 flex h-10 items-end gap-1 border-b border-border px-3"
+  class="flex h-full min-w-0 flex-1 items-stretch"
   role="tablist"
   aria-label="Open autos"
 >
   <div
-    class="flex h-full min-w-0 flex-1 items-end gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
+    class="flex h-full min-w-0 flex-1 items-stretch gap-0.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none]"
     ondragover={(event) => event.preventDefault()}
     ondrop={onDrop}
     role="presentation"
@@ -65,10 +65,8 @@
       {@const label = workspace.label(tab)}
       <div
         class={[
-          "mm-tab group relative flex h-8 max-w-56 min-w-28 shrink-0 items-center gap-1.5 rounded-t-lg border border-b-0 pr-1 pl-3 text-xs transition",
-          active
-            ? "mm-tab--active border-border text-heading"
-            : "border-transparent text-body hover:bg-primary/8 hover:text-heading",
+          "mm-tab group relative flex h-full max-w-56 min-w-24 shrink-0 items-center gap-1.5 pr-1 pl-3 text-[13px] transition",
+          active && "mm-tab--active",
           draggingId === tab.id && "opacity-40",
           dropIndex === index && "mm-drop-before",
           dropIndex === index + 1 &&
@@ -106,12 +104,12 @@
         }}
       >
         {#if tab.forkedFrom}
-          <GitBranch class="size-3 shrink-0 text-gold" />
+          <GitBranch class="size-3 shrink-0 text-label" />
         {/if}
         {#if editingId === tab.id}
           <input
             id={`tab-rename-${tab.id}`}
-            class="w-full min-w-0 rounded bg-base px-1 py-0.5 text-xs text-heading outline-none ring-1 ring-primary"
+            class="w-full min-w-0 rounded-sm border border-primary bg-base px-1 py-0.5 text-xs text-heading outline-none"
             bind:value={draft}
             onclick={(event) => event.stopPropagation()}
             onkeydown={(event) => {
@@ -130,7 +128,7 @@
         <button
           type="button"
           class={[
-            "ml-auto rounded p-0.5 text-body transition hover:bg-danger/15 hover:text-danger",
+            "ml-auto rounded-sm p-0.5 text-body transition hover:bg-raised hover:text-heading",
             active ? "opacity-100" : "opacity-0 group-hover:opacity-100",
           ]}
           aria-label={`Close ${label}`}
@@ -143,24 +141,5 @@
         </button>
       </div>
     {/each}
-  </div>
-
-  <div class="flex shrink-0 items-center gap-1 pb-1">
-    <button
-      type="button"
-      class="flex h-7 items-center gap-1 rounded-md px-2 text-xs text-body transition hover:bg-primary/10 hover:text-heading"
-      title="New tab (⇧T)"
-      onclick={() => workspace.newTab()}
-    >
-      <Plus class="size-3.5" /> New
-    </button>
-    <button
-      type="button"
-      class="mm-fork-button flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium transition"
-      title="Fork this auto into a new scenario tab (⇧F)"
-      onclick={() => workspace.forkTab()}
-    >
-      <GitFork class="size-3.5" /> Fork scenario
-    </button>
   </div>
 </div>

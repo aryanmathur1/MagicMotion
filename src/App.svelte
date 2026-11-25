@@ -22,7 +22,6 @@
   import { Dialogs } from "./state/dialogs.svelte";
   import { Theme } from "./state/theme.svelte";
   import { Workspace } from "./state/workspace.svelte";
-  import TabBar from "./view/TabBar.svelte";
 
   const project = new ProjectStore(
     createDefaultProject(
@@ -123,8 +122,7 @@
 {#if isMobileBlocked}
   <MobileBlocked />
 {:else}
-  <TopBar {actions} />
-  <TabBar {workspace} />
+  <TopBar {actions} {workspace} />
   <AppDialogs
     bind:this={appDialogs}
     {dialogs}
@@ -135,7 +133,7 @@
     {actions}
   />
 
-  <div class="h-screen w-screen px-3 pt-[6.5rem] pb-3">
+  <div class="h-screen w-screen pt-14">
     <div
       class="desktop-grid h-full"
       style={`--left-panel-width: ${leftHidden ? "0px" : `${layout.leftWidth}px`}; --right-panel-width: ${rightHidden ? "0px" : `${layout.rightWidth}px`};`}

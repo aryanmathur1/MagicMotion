@@ -11,8 +11,8 @@
   import type { Overlays } from "../state/overlays.svelte";
   import IconButton from "../lib/components/ui/IconButton.svelte";
   import PanelSection from "../lib/components/ui/PanelSection.svelte";
-  import { surfaceClass } from "../lib/components/ui/styles";
   import PathTree from "./layers/PathTree.svelte";
+  import ForksViewer from "./layers/ForksViewer.svelte";
   import ObstacleList from "./layers/ObstacleList.svelte";
   import OverlayList from "./layers/OverlayList.svelte";
 
@@ -44,14 +44,13 @@
 
 <aside
   class={[
-    surfaceClass,
-    "flex min-h-0 flex-col gap-1 overflow-hidden p-2",
+    "flex min-h-0 flex-col gap-1 overflow-hidden border-r border-border bg-surface p-2",
     hidden && "pointer-events-none invisible",
   ]}
   aria-label="Layers"
 >
   <div class="flex items-center justify-between px-1 pb-1">
-    <h2 class="text-sm font-semibold text-heading">Layers</h2>
+    <h2 class="mm-display text-[13px] text-heading">Layers</h2>
     <IconButton label="Hide layers" size="sm" onclick={onHide}>
       <PanelLeft />
     </IconButton>
@@ -68,6 +67,13 @@
         </IconButton>
       {/snippet}
       <PathTree />
+    </PanelSection>
+
+    <PanelSection
+      title="Forks"
+      count={Object.keys(project.doc.forks ?? {}).length || undefined}
+    >
+      <ForksViewer {settings} />
     </PanelSection>
 
     {#if settings.experimentalFeatures?.obstacles}
@@ -110,7 +116,7 @@
             class="flex flex-col gap-0.5 rounded-lg border border-border bg-base/60 px-2.5 py-1.5"
           >
             <dt
-              class="text-[10px] font-medium tracking-wide text-body uppercase"
+              class="font-mono text-[10px] font-medium tracking-[0.08em] text-label uppercase"
             >
               {label}
             </dt>

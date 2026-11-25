@@ -14,7 +14,7 @@
 <div
   class={[
     surfaceClass,
-    "min-w-52 bg-surface/95 p-1 text-sm shadow-lg",
+    "min-w-52 p-1 text-sm shadow-[0_16px_40px_-16px_rgb(0_0_0/0.55)]",
     className,
   ]}
   role="menu"
@@ -28,7 +28,7 @@
         role="menuitem"
         disabled={entry.disabled}
         class={[
-          "flex w-full items-center justify-between gap-6 rounded-lg px-2.5 py-1.5 text-left transition outline-none hover:bg-body/10 focus-visible:bg-body/10 disabled:pointer-events-none disabled:opacity-40",
+          "flex w-full items-center justify-between gap-6 rounded-md px-2.5 py-1.5 text-left transition outline-none hover:bg-raised focus-visible:bg-raised disabled:pointer-events-none disabled:opacity-40",
           entry.danger ? "text-danger" : "text-heading",
         ]}
         onclick={() => {

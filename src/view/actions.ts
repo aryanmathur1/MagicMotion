@@ -19,7 +19,13 @@ import type { Playback } from "../state/playback.svelte";
 import type { Prefs } from "../state/prefs.svelte";
 import type { ProjectStore } from "../state/project.svelte";
 import type { Workspace } from "../state/workspace.svelte";
-import { cycleVariant, forkOf, forkPath } from "../model/forks";
+import {
+  cycleScenario,
+  cycleVariant,
+  forkOf,
+  forkPath,
+  scenariosOf,
+} from "../model/forks";
 import { fieldMapSource } from "./fieldMap";
 import {
   cycleGrid,
@@ -143,6 +149,14 @@ export function createActions(deps: ActionDeps): Action[] {
         const id = editor.selectedLineId;
         if (id) project.apply(forkPath(id));
       },
+    },
+    {
+      id: "scenario.cycle",
+      group: "Edit",
+      title: "Switch to next scenario",
+      keys: ["shift+s"],
+      when: () => scenariosOf(project.doc).length > 1,
+      run: () => project.apply(cycleScenario()),
     },
     {
       id: "path.cycleVariant",

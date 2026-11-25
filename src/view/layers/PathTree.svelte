@@ -82,8 +82,8 @@
   <div
     class={[
       "group flex h-7 items-center gap-1.5 rounded-md pr-2 text-sm transition",
-      selected ? "bg-primary/12 text-heading" : "text-body hover:bg-body/8",
-      primary && "ring-1 ring-primary/50 ring-inset",
+      selected ? "bg-raised text-heading" : "text-body hover:bg-raised/60",
+      primary && "shadow-[inset_2px_0_0_var(--label)]",
       draggingId === item.id && "opacity-40",
       dropTargetId === item.id &&
         (dropPosition === "before"

@@ -110,7 +110,9 @@
             aria-selected={index === active}
             class={[
               "flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-1.5 text-sm",
-              index === active ? "bg-primary/12 text-heading" : "text-body",
+              index === active
+                ? "bg-raised text-heading shadow-[inset_2px_0_0_var(--label)]"
+                : "text-body",
             ]}
             onpointermove={() => (active = index)}
             onclick={() => run(action)}

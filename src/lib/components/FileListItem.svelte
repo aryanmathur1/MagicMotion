@@ -36,7 +36,7 @@
 <div
   class={[
     "group flex items-center gap-1 rounded-lg pr-1 transition",
-    isPrimary ? "bg-primary/12 text-heading" : "text-body hover:bg-body/10",
+    isPrimary ? "bg-raised text-heading" : "text-body hover:bg-body/10",
   ]}
 >
   <button

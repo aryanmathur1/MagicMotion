@@ -233,3 +233,58 @@ export function normalizeForks(
   }
   return Object.keys(out).length ? out : undefined;
 }
+
+/**
+ * A scenario is every variant that shares a name across forks ("Normal",
+ * "Alternate", …). Choosing one switches each fork that has it at once, so an
+ * alternate auto that changes several connected paths flips as one.
+ */
+export interface Scenario {
+  name: string;
+  /** Forked segments that have a variant with this name. */
+  lineIds: string[];
+  /** Every one of those forks currently drives this variant. */
+  active: boolean;
+}
+
+export function scenariosOf(doc: ProjectDoc): Scenario[] {
+  const byName = new Map<string, Scenario>();
+  for (const [lineId, fork] of Object.entries(doc.forks ?? {})) {
+    if (!findSegmentById(doc.lines, lineId)) continue;
+    for (const variant of fork.variants) {
+      const scenario = byName.get(variant.name) ?? {
+        name: variant.name,
+        lineIds: [],
+        active: true,
+      };
+      scenario.lineIds.push(lineId);
+      if (fork.activeId !== variant.id) scenario.active = false;
+      byName.set(variant.name, scenario);
+    }
+  }
+  return [...byName.values()];
+}
+
+/** Switch every fork that has a variant called `name` to it. */
+export const applyScenario =
+  (name: string): Command =>
+  (doc) => {
+    let next = doc;
+    for (const [lineId, fork] of Object.entries(doc.forks ?? {})) {
+      const variant = fork.variants.find((v) => v.name === name);
+      if (variant) next = switchVariant(lineId, variant.id)(next);
+    }
+    return next;
+  };
+
+/** Step through scenarios in order, for a keyboard shortcut. */
+export const cycleScenario =
+  (step = 1): Command =>
+  (doc) => {
+    const scenarios = scenariosOf(doc);
+    if (scenarios.length < 2) return doc;
+    const at = scenarios.findIndex((scenario) => scenario.active);
+    const n = scenarios.length;
+    const next = scenarios[(((Math.max(at, 0) + step) % n) + n) % n];
+    return applyScenario(next.name)(doc);
+  };

@@ -32,10 +32,10 @@
   <button
     type="button"
     class={[
-      "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-primary/40 [&_svg]:size-4",
+      "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-sm font-semibold transition [&_svg]:size-4",
       open
-        ? "bg-body/10 text-heading"
-        : "text-body hover:bg-body/10 hover:text-heading",
+        ? "text-heading shadow-[inset_0_-2px_0_var(--label)]"
+        : "text-body hover:text-heading",
     ]}
     aria-haspopup="menu"
     aria-expanded={open}

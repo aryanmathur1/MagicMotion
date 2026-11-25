@@ -16,9 +16,10 @@
   }: Props = $props();
 
   const variants = {
-    primary: "bg-primary text-accent-foreground hover:opacity-85",
-    secondary: "border border-border bg-surface text-heading hover:bg-body/10",
-    ghost: "text-body hover:bg-body/10 hover:text-heading",
+    primary: "mm-cta",
+    secondary:
+      "border border-border bg-transparent text-heading hover:border-primary",
+    ghost: "text-body hover:bg-raised hover:text-heading",
     danger: "bg-danger text-accent-foreground hover:opacity-85",
   };
   const sizes = {
@@ -30,7 +31,7 @@
 <button
   {type}
   class={[
-    "inline-flex shrink-0 items-center justify-center rounded-lg font-medium whitespace-nowrap transition outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40",
+    "inline-flex shrink-0 items-center justify-center rounded-md font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-40",
     sizes[size],
     variants[variant],
     className,

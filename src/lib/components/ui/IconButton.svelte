@@ -25,11 +25,11 @@
   aria-label={label}
   aria-pressed={active || undefined}
   class={[
-    "inline-flex shrink-0 items-center justify-center rounded-lg transition outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4",
+    "inline-flex shrink-0 items-center justify-center rounded-md transition disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4",
     size === "sm" ? "size-7" : "size-8",
     active
-      ? "bg-primary/10 text-primary"
-      : "text-body hover:bg-body/10 hover:text-heading",
+      ? "bg-primary/15 text-primary"
+      : "text-body hover:bg-raised hover:text-heading",
     className,
   ]}
   {...rest}

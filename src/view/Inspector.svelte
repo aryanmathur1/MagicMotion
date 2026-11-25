@@ -3,7 +3,6 @@
   import { useEditor } from "../state/editor.svelte";
   import type { Prefs } from "../state/prefs.svelte";
   import IconButton from "../lib/components/ui/IconButton.svelte";
-  import { surfaceClass } from "../lib/components/ui/styles";
   import DocumentInspector from "./inspector/DocumentInspector.svelte";
   import GroupInspector from "./inspector/GroupInspector.svelte";
   import ObstacleInspector from "./inspector/ObstacleInspector.svelte";
@@ -39,14 +38,13 @@
 
 <aside
   class={[
-    surfaceClass,
-    "flex min-h-0 flex-col overflow-hidden p-2",
+    "flex min-h-0 flex-col overflow-hidden border-l border-border bg-surface p-2",
     hidden && "pointer-events-none invisible",
   ]}
   aria-label="Inspector"
 >
   <div class="flex items-center justify-between px-1 pb-2">
-    <h2 class="text-sm font-semibold text-heading">{title}</h2>
+    <h2 class="mm-display text-[13px] text-heading">{title}</h2>
     <IconButton label="Hide inspector" size="sm" onclick={onHide}>
       <PanelRight />
     </IconButton>

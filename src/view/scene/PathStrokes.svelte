@@ -15,6 +15,8 @@
     opacity?: number;
     /** Draw locked segments dashed and dimmer. */
     honorLocked?: boolean;
+    /** A dash pattern (in inches) for every segment, e.g. dots for alternates. */
+    dash?: string;
     /** The selected segment, drawn wider and on top. */
     selectedId?: string | null;
     onSegmentDown?: (lineId: string, event: PointerEvent) => void;
@@ -27,6 +29,7 @@
     color,
     opacity = 1,
     honorLocked = true,
+    dash,
     selectedId = null,
     onSegmentDown,
   }: Props = $props();
@@ -55,9 +58,10 @@
       fill="none"
       stroke={color || segment.line.color}
       stroke-width={LINE_WIDTH *
-        (segment.line.id === selectedId ? SELECTED_PATH_SCALE : 1)}
-      stroke-linecap={locked ? "butt" : "round"}
-      stroke-dasharray={locked ? "2 2" : undefined}
+        (segment.line.id === selectedId ? SELECTED_PATH_SCALE : 1) *
+        (dash ? 1.6 : 1)}
+      stroke-linecap={locked && !dash ? "butt" : "round"}
+      stroke-dasharray={dash ?? (locked ? "2 2" : undefined)}
       opacity={locked ? 0.7 : undefined}
       pointer-events="none"
     />
