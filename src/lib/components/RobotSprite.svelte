@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { BasePoint, Settings } from "../../types";
+  import { DEFAULT_ROBOT_IMAGE } from "../../config/defaults";
 
   interface Props {
     xy: BasePoint;
@@ -28,8 +29,6 @@
     arrowId = "arrowhead-main",
     onImageSettled = () => {},
   }: Props = $props();
-
-  const DEFAULT_ROBOT_IMAGE = "/robot.png";
 
   let arrowLength = $derived(settings.headingArrowLength || 50);
   let arrowColor = $derived(settings.headingArrowColor || "#ffffff");

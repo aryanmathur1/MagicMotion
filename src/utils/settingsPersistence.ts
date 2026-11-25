@@ -1,4 +1,8 @@
-import { DEFAULT_SETTINGS } from "../config/defaults";
+import {
+  DEFAULT_ROBOT_IMAGE,
+  DEFAULT_SETTINGS,
+  LEGACY_DEFAULT_ROBOT_IMAGE,
+} from "../config/defaults";
 import type { Settings } from "../types";
 
 // Versioning for settings schema
@@ -58,6 +62,11 @@ export function normalizeLegacyFieldMap(input: Settings): Settings {
 
   if (!next.fieldMap) {
     next.fieldMap = DEFAULT_SETTINGS.fieldMap;
+  }
+
+  // The old default robot was saved by name, so it follows the new default.
+  if (!next.robotImage || next.robotImage === LEGACY_DEFAULT_ROBOT_IMAGE) {
+    next.robotImage = DEFAULT_ROBOT_IMAGE;
   }
 
   return next;

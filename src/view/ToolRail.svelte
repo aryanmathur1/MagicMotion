@@ -1,17 +1,16 @@
 <script lang="ts">
   import { Crosshair, MousePointer2, PenTool, Plus } from "@lucide/svelte";
   import IconButton from "../lib/components/ui/IconButton.svelte";
-  import { surfaceClass } from "../lib/components/ui/styles";
   import { useEditor } from "../state/editor.svelte";
 
   const editor = useEditor();
 </script>
 
 <div
-  class={[surfaceClass, "flex flex-col gap-0.5 bg-surface/90 p-1"]}
+  class="mm-toolstrip"
   role="toolbar"
   aria-label="Tools"
-  aria-orientation="vertical"
+  aria-orientation="horizontal"
 >
   <IconButton
     label="Select (Esc)"
@@ -34,7 +33,7 @@
   >
     <Crosshair />
   </IconButton>
-  <div class="mx-1.5 my-0.5 h-px bg-border"></div>
+  <div class="mx-0.5 h-5 w-px bg-border"></div>
   <IconButton label="Add path (W)" onclick={() => editor.addPath()}>
     <Plus />
   </IconButton>

@@ -1,13 +1,19 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import PanelDivider from "./lib/components/PanelDivider.svelte";
   import MobileBlocked from "./lib/components/MobileBlocked.svelte";
   import TopBar from "./view/TopBar.svelte";
-  import LayersPanel from "./view/LayersPanel.svelte";
+  import NavRail from "./view/NavRail.svelte";
+  import Deck from "./view/Deck.svelte";
+  import type { DeckView } from "./view/deck";
   import FieldPanel from "./view/FieldPanel.svelte";
-  import Inspector from "./view/Inspector.svelte";
   import AppDialogs from "./view/AppDialogs.svelte";
-  import { createActions, shortcutsFor, type ActionDeps } from "./view/actions";
+  import {
+    actionById,
+    createActions,
+    shortcutsFor,
+    type ActionDeps,
+  } from "./view/actions";
   import { installShortcuts } from "./lib/shortcuts";
   import { createDefaultProject, robotConfigOf } from "./io";
   import { DEFAULT_SETTINGS, FIELD_SIZE } from "./config";
@@ -45,20 +51,70 @@
   files.autosaveSession();
   workspace.autosave();
 
-  // Auto-collapse makes room while the field is busy, without touching the
-  // panels' own shown/hidden state.
+  // The deck replaces Pedro's two side panels: one panel on the right whose
+  // content the nav rail picks. Auto-collapse still hides it while busy.
+  let deckView = $state<DeckView>("paths");
   let busy = $derived(
     Boolean(prefs.settings.autoCollapsePanels) &&
       (playback.playing || editor.tool === "pen"),
   );
-  let leftHidden = $derived(layout.leftHidden || busy);
-  let rightHidden = $derived(
-    layout.rightHidden ||
-      busy ||
-      (Boolean(prefs.settings.autoCollapsePanels) &&
-        editor.selectedPathIds.length === 0 &&
-        !editor.selectedShape),
-  );
+  let deckHidden = $derived(layout.rightHidden || busy);
+
+  function selectDeck(view: DeckView) {
+    if (deckView === view && !layout.rightHidden) {
+      layout.toggle("right");
+      return;
+    }
+    deckView = view;
+    layout.show("right");
+  }
+
+  // Picking something new brings its editor up. Only a change of selection
+  // does this, so the rail can still switch away while a path is selected.
+  let lastPicked: string | null = null;
+  $effect(() => {
+    const picked = editor.selectedShape?.id ?? editor.primarySelectedId ?? null;
+    if (picked === lastPicked) return;
+    lastPicked = picked;
+    if (!picked) return;
+    untrack(() => {
+      if (editor.selectedShape) deckView = "obstacles";
+      else if (deckView !== "paths" && deckView !== "forks") deckView = "paths";
+    });
+  });
+
+  onMount(() => {
+    // The rail replaces the left panel, so it never takes width.
+    layout.leftHidden = true;
+    const keys: Record<string, DeckView> = {
+      "1": "paths",
+      "2": "forks",
+      "3": "robot",
+      "4": "overlays",
+      "5": "obstacles",
+    };
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        target?.closest("input, textarea, select, [contenteditable]")
+      ) {
+        return;
+      }
+      const view = keys[event.key];
+      if (!view) return;
+      if (
+        view === "obstacles" &&
+        !prefs.settings.experimentalFeatures?.obstacles
+      )
+        return;
+      selectDeck(view);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   let fieldElement = $state<HTMLDivElement>();
   let fieldPixels = $state(FIELD_SIZE);
@@ -122,7 +178,6 @@
 {#if isMobileBlocked}
   <MobileBlocked />
 {:else}
-  <TopBar {actions} {workspace} />
   <AppDialogs
     bind:this={appDialogs}
     {dialogs}
@@ -133,45 +188,38 @@
     {actions}
   />
 
-  <div class="h-screen w-screen pt-14">
-    <div
-      class="desktop-grid h-full"
-      style={`--left-panel-width: ${leftHidden ? "0px" : `${layout.leftWidth}px`}; --right-panel-width: ${rightHidden ? "0px" : `${layout.rightWidth}px`};`}
-    >
-      <LayersPanel
-        settings={prefs.settings}
-        {overlays}
-        hidden={leftHidden}
-        onHide={() => layout.toggle("left")}
-      />
-
-      <PanelDivider
-        side="left"
-        hidden={leftHidden}
-        onResizeStart={(side, event) => layout.beginResize(side, event)}
-        onRestore={() => layout.show("left")}
-      />
-
-      <FieldPanel
-        settings={prefs.settings}
-        {overlays}
-        scheme={theme.resolved}
-        bind:element={fieldElement}
-        bind:pixels={fieldPixels}
-      />
-
-      <PanelDivider
-        side="right"
-        hidden={rightHidden}
-        onResizeStart={(side, event) => layout.beginResize(side, event)}
-        onRestore={() => layout.show("right")}
-      />
-
-      <Inspector
-        {prefs}
-        hidden={rightHidden}
-        onHide={() => layout.toggle("right")}
-      />
-    </div>
+  <div
+    class="mm-shell"
+    style={`--deck-width: ${deckHidden ? "0px" : `${Math.max(layout.rightWidth, 400)}px`};`}
+  >
+    <NavRail
+      view={deckView}
+      deckOpen={!deckHidden}
+      obstacles={Boolean(prefs.settings.experimentalFeatures?.obstacles)}
+      forkCount={Object.keys(project.doc.forks ?? {}).length}
+      onSelect={selectDeck}
+      onSettings={() => actionById(actions, "app.settings").run()}
+    />
+    <TopBar {actions} {workspace} />
+    <FieldPanel
+      settings={prefs.settings}
+      {overlays}
+      scheme={theme.resolved}
+      bind:element={fieldElement}
+      bind:pixels={fieldPixels}
+    />
+    <PanelDivider
+      side="right"
+      hidden={deckHidden}
+      onResizeStart={(side, event) => layout.beginResize(side, event)}
+      onRestore={() => layout.show("right")}
+    />
+    <Deck
+      view={deckView}
+      {prefs}
+      {overlays}
+      hidden={deckHidden}
+      onHide={() => layout.toggle("right")}
+    />
   </div>
 {/if}

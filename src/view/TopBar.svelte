@@ -5,7 +5,6 @@
     GitFork,
     Plus,
     Redo2,
-    Settings,
     Undo2,
   } from "@lucide/svelte";
   import { useProject } from "../state/project.svelte";
@@ -70,30 +69,18 @@
 </script>
 
 <header
-  class="fixed inset-x-0 top-0 z-100 flex h-14 items-stretch gap-3 border-b border-border bg-base pr-3 pl-4"
+  class="mm-topbar relative z-100 flex h-14 items-stretch gap-3 border-b border-border pr-3 pl-5"
 >
-  <a
-    href="https://metalmagicftc.org"
-    target="_blank"
-    rel="noreferrer"
-    class="flex shrink-0 items-center gap-3 pr-2"
-    title="Metal Magic FTC #23362"
-  >
-    <img
-      src="/mm-logo.svg"
-      alt="Metal Magic logo"
-      class="mm-logo size-9"
-      draggable="false"
-    />
-    <span class="flex flex-col gap-0.5">
-      <strong class="mm-display text-[15px] whitespace-nowrap text-heading"
-        >MagicMotion</strong
-      >
-      <small class="font-mono text-[11px] whitespace-nowrap text-label">
-        Metal Magic · FTC #23362
-      </small>
-    </span>
-  </a>
+  <div class="flex shrink-0 flex-col justify-center gap-0.5 pr-1">
+    <strong
+      class="mm-display text-[15px] leading-none whitespace-nowrap text-heading"
+      >MagicMotion</strong
+    >
+    <small
+      class="font-mono text-[10px] leading-none whitespace-nowrap text-label"
+      >Auto planner</small
+    >
+  </div>
 
   <nav class="flex shrink-0 items-center gap-0.5" aria-label="Menus">
     <Menu label="File" entries={fileEntries} />
@@ -134,6 +121,13 @@
       </Menu>
     {/if}
 
+    <a
+      class="mm-text-link mx-2"
+      href="https://metalmagicftc.org"
+      target="_blank"
+      rel="noreferrer"
+      title="Metal Magic FTC #23362">metalmagicftc.org</a
+    >
     <div class="mx-1 h-5 w-px bg-border"></div>
     <IconButton
       label={`Undo${undo.hint ? ` (${undo.hint})` : ""}`}
@@ -148,9 +142,6 @@
       onclick={redo.run}
     >
       <Redo2 />
-    </IconButton>
-    <IconButton label="Settings" onclick={action("app.settings").run}>
-      <Settings />
     </IconButton>
   </div>
 </header>

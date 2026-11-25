@@ -123,7 +123,7 @@
           <span class="truncate">{label}</span>
         {/if}
         {#if workspace.isDirty(tab)}
-          <span class="text-gold" title="Unsaved changes">•</span>
+          <span class="text-label" title="Unsaved changes">•</span>
         {/if}
         <button
           type="button"

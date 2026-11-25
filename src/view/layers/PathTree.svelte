@@ -5,7 +5,7 @@
   import { useEditor } from "../../state/editor.svelte";
   import { usePlayback } from "../../state/playback.svelte";
   import { useProject } from "../../state/project.svelte";
-  import { findPathById } from "../../utils/pathTraversal";
+  import { atomicSegments, findPathById } from "../../utils/pathTraversal";
 
   const project = useProject();
   const editor = useEditor();
@@ -25,6 +25,23 @@
       if (lineId) counts[lineId] = (counts[lineId] ?? 0) + 1;
     }
     return counts;
+  });
+
+  /** Each segment's place in the driving order, numbered from 1. */
+  let numberOf = $derived(
+    Object.fromEntries(
+      atomicSegments(project.doc.lines).map((line, i) => [line.id, i + 1]),
+    ),
+  );
+  /** Seconds each segment takes to drive. */
+  let timeOf = $derived.by(() => {
+    const out: Record<string, number> = {};
+    for (const event of playback.prediction.timeline) {
+      if (event.type === "travel" && event.lineId) {
+        out[event.lineId] = (out[event.lineId] ?? 0) + event.duration;
+      }
+    }
+    return out;
   });
 
   function colorOf(id: string) {
@@ -79,18 +96,19 @@
   {@const selected = editor.selectedPathIds.includes(item.id)}
   {@const primary = editor.primarySelectedId === item.id}
   {@const count = collisionCounts[item.id]}
+  {@const color = colorOf(item.id) ?? "var(--body)"}
   <div
     class={[
-      "group flex h-7 items-center gap-1.5 rounded-md pr-2 text-sm transition",
-      selected ? "bg-raised text-heading" : "text-body hover:bg-raised/60",
-      primary && "shadow-[inset_2px_0_0_var(--label)]",
+      "mm-seq-row group",
+      selected && "mm-seq-row--selected",
+      primary && "mm-seq-row--primary",
       draggingId === item.id && "opacity-40",
       dropTargetId === item.id &&
         (dropPosition === "before"
-          ? "shadow-[inset_0_2px_0_0_var(--color-primary)]"
-          : "shadow-[inset_0_-2px_0_0_var(--color-primary)]"),
+          ? "shadow-[inset_0_2px_0_0_var(--label)]"
+          : "shadow-[inset_0_-2px_0_0_var(--label)]"),
     ]}
-    style={`padding-left: ${0.5 + depth * 0.9}rem;`}
+    style={`margin-left: ${depth * 0.9}rem; --row-color: ${color};`}
     draggable="true"
     role="treeitem"
     aria-selected={selected}
@@ -103,7 +121,7 @@
     {#if item.kind === "compound"}
       <button
         type="button"
-        class="-ml-1 rounded p-0.5 text-body hover:text-heading"
+        class="mm-seq-num text-body hover:text-heading"
         aria-label={collapsed[item.id] ? "Expand group" : "Collapse group"}
         aria-expanded={!collapsed[item.id]}
         onclick={() => (collapsed[item.id] = !collapsed[item.id])}
@@ -116,47 +134,51 @@
         />
       </button>
     {:else}
-      <span
-        class="size-2 shrink-0 rounded-full"
-        style={`background: ${colorOf(item.id) ?? "var(--body)"}`}
-      ></span>
+      <span class="mm-seq-num"
+        >{String(numberOf[item.id] ?? 0).padStart(2, "0")}</span
+      >
     {/if}
     <button
       type="button"
-      class="flex min-w-0 flex-1 items-center gap-2 text-left"
+      class="flex min-w-0 flex-1 flex-col items-start gap-0.5 py-1.5 text-left"
       onclick={(event) => select(event, item.id)}
     >
-      <span class={["truncate", selected && "text-heading"]}>{item.name}</span>
-      {#if item.kind === "compound"}
-        <span class="font-mono text-[11px] opacity-60"
-          >{item.children.length}</span
-        >
-      {/if}
-    </button>
-    {#if item.kind === "atomic" && project.doc.forks?.[item.id]}
-      {@const fork = project.doc.forks[item.id]}
-      {@const at = fork.variants.findIndex((v) => v.id === fork.activeId)}
-      <button
-        type="button"
-        class="mm-variant-badge flex items-center gap-0.5 rounded-full px-1.5 font-mono text-[10px] leading-4"
-        title={`${fork.variants[at]?.name ?? "Variant"} — click to switch variant (${at + 1} of ${fork.variants.length})`}
-        onclick={(event) => {
-          event.stopPropagation();
-          project.apply(cycleVariant(item.id, event.shiftKey ? -1 : 1));
-        }}
-      >
-        <GitBranch class="size-2.5" />
-        {String.fromCharCode(65 + Math.max(0, at))}/{fork.variants.length}
-      </button>
-    {/if}
-    {#if count}
-      <span
-        class="rounded-full bg-danger px-1.5 text-[10px] leading-4 font-semibold text-accent-foreground"
-        title={`${count} collision${count === 1 ? "" : "s"}`}
-      >
-        {count}
+      <span class="mm-seq-name">{item.name}</span>
+      <span class="mm-seq-meta">
+        {#if item.kind === "compound"}
+          group · {item.children.length} paths
+        {:else}
+          → {item.x}, {item.y}{#if timeOf[item.id] !== undefined}
+            · {timeOf[item.id].toFixed(2)}s{/if}
+        {/if}
       </span>
-    {/if}
+    </button>
+    <div class="flex shrink-0 items-center gap-1 pr-2">
+      {#if item.kind === "atomic" && project.doc.forks?.[item.id]}
+        {@const fork = project.doc.forks[item.id]}
+        {@const at = fork.variants.findIndex((v) => v.id === fork.activeId)}
+        <button
+          type="button"
+          class="mm-variant-badge flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-mono text-[10px] leading-none"
+          title={`${fork.variants[at]?.name ?? "Variant"} — click to switch variant (${at + 1} of ${fork.variants.length})`}
+          onclick={(event) => {
+            event.stopPropagation();
+            project.apply(cycleVariant(item.id, event.shiftKey ? -1 : 1));
+          }}
+        >
+          <GitBranch class="size-2.5" />
+          {fork.variants[at]?.name ?? "?"}
+        </button>
+      {/if}
+      {#if count}
+        <span
+          class="rounded-sm bg-danger px-1.5 py-0.5 text-[10px] leading-none font-semibold text-white"
+          title={`${count} collision${count === 1 ? "" : "s"}`}
+        >
+          {count}
+        </span>
+      {/if}
+    </div>
   </div>
   {#if item.kind === "compound" && !collapsed[item.id]}
     {#each item.children as child (child.id)}
@@ -166,7 +188,7 @@
 {/snippet}
 
 <div
-  class="flex flex-col gap-px"
+  class="flex flex-col gap-1"
   role="tree"
   tabindex="-1"
   aria-label="Paths"

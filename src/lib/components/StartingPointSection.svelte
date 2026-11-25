@@ -49,7 +49,7 @@
       min="0"
       max={FIELD_SIZE}
       step="0.1"
-      value={startPoint.x}
+      value={Number(startPoint.x.toFixed(2))}
       disabled={startPoint.locked}
       oninput={(event) => {
         const x = numberFrom(event.currentTarget);
@@ -65,7 +65,7 @@
       min="0"
       max={FIELD_SIZE}
       step="0.1"
-      value={startPoint.y}
+      value={Number(startPoint.y.toFixed(2))}
       disabled={startPoint.locked}
       oninput={(event) => {
         const y = numberFrom(event.currentTarget);

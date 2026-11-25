@@ -1,6 +1,6 @@
 /** Text, number and select inputs. */
 export const fieldClass =
-  "w-full min-w-0 rounded-md border border-border bg-base px-2.5 py-1.5 text-sm text-heading tabular-nums outline-none transition hover:border-body/50 focus:border-primary disabled:cursor-not-allowed disabled:opacity-50";
+  "w-full min-w-0 rounded-none border-0 border-b border-border bg-transparent px-0.5 py-1.5 text-sm text-heading tabular-nums outline-none transition hover:border-body/60 focus:border-label disabled:cursor-not-allowed disabled:opacity-50";
 
 export const labelClass =
   "font-mono text-[10.5px] font-medium tracking-[0.08em] text-body uppercase";

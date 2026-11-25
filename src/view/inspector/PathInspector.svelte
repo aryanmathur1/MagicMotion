@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Lock, LockOpen, Plus, Trash2, X } from "@lucide/svelte";
+  import { Lock, LockOpen, Trash2, X } from "@lucide/svelte";
   import type { AtomicPath, BasePoint, Path, Settings } from "../../types";
   import PathVariants from "./PathVariants.svelte";
   import { FIELD_SIZE } from "../../config";
@@ -8,11 +8,8 @@
   import { atomicSegments } from "../../utils/pathTraversal";
   import { useEditor } from "../../state/editor.svelte";
   import { useProject } from "../../state/project.svelte";
-  import Button from "../../lib/components/ui/Button.svelte";
   import { PATH_COLORS } from "../../utils/color";
-  import ColorField from "../../lib/components/ui/ColorField.svelte";
   import IconButton from "../../lib/components/ui/IconButton.svelte";
-  import { fieldClass, labelClass } from "../../lib/components/ui/styles";
   import HeadingControls from "../../lib/components/HeadingControls.svelte";
 
   interface Props {
@@ -78,22 +75,25 @@
   };
 </script>
 
-<div class="flex flex-col gap-3">
-  <div class="flex items-end gap-2">
-    <label class="flex min-w-0 flex-1 flex-col gap-1">
-      <span class={labelClass}>Name</span>
-      <input
-        class={fieldClass}
-        value={line.name || ""}
-        placeholder={`Path ${number}`}
-        disabled={line.locked}
-        oninput={(event) =>
-          edit("name", (path) => ({
-            ...path,
-            name: event.currentTarget.value,
-          }))}
-      />
-    </label>
+<div class="flex flex-col gap-4">
+  <!-- Title: the name, edited in place. -->
+  <div class="flex items-center gap-2">
+    <span
+      class="h-8 w-1 shrink-0 rounded-full"
+      style={`background: ${line.color}`}
+    ></span>
+    <input
+      class="mm-title-input"
+      value={line.name || ""}
+      placeholder={`Path ${number}`}
+      aria-label="Path name"
+      disabled={line.locked}
+      oninput={(event) =>
+        edit("name", (path) => ({
+          ...path,
+          name: event.currentTarget.value,
+        }))}
+    />
     <IconButton
       label={isOnlyPath ? "At least one path must remain" : "Delete path"}
       disabled={isOnlyPath || line.locked}
@@ -107,125 +107,152 @@
     </IconButton>
   </div>
 
-  <PathVariants {line} {settings} />
+  <!-- Spec sheet: one label/value row per property. -->
+  <dl class="mm-sheet">
+    <div class="mm-sheet-row">
+      <dt class="mm-sheet-key">Color</dt>
+      <dd class="mm-sheet-value flex flex-wrap items-center gap-1">
+        {#each PATH_COLORS as color (color)}
+          <button
+            type="button"
+            class={[
+              "mm-swatch",
+              line.color.toLowerCase() === color.toLowerCase() &&
+                "mm-swatch--active",
+            ]}
+            style={`background: ${color}`}
+            aria-label={`Color ${color}`}
+            disabled={line.locked}
+            onclick={() => edit("color", (path) => ({ ...path, color }))}
+          ></button>
+        {/each}
+        <label class="mm-swatch mm-swatch--custom" title="Pick a custom color">
+          <input
+            type="color"
+            class="absolute inset-0 size-full cursor-pointer opacity-0"
+            aria-label="Custom color"
+            value={line.color}
+            disabled={line.locked}
+            oninput={(event) =>
+              edit("color", (path) => ({
+                ...path,
+                color: event.currentTarget.value,
+              }))}
+          />
+          +
+        </label>
+      </dd>
+    </div>
+    <div class="mm-sheet-row">
+      <dt class="mm-sheet-key">Wait</dt>
+      <dd class="mm-sheet-value flex items-center gap-2">
+        <input
+          class="mm-cell-input w-24"
+          type="number"
+          min="0"
+          step="100"
+          aria-label="Wait after the path (ms)"
+          value={line.waitAfterMs ?? 0}
+          disabled={line.locked}
+          oninput={(event) =>
+            edit("wait", (path) => ({
+              ...path,
+              waitAfterMs: Math.max(0, Number(event.currentTarget.value) || 0),
+            }))}
+        />
+        <span class="font-mono text-[11px] text-body">ms</span>
+      </dd>
+    </div>
+  </dl>
 
-  <label class="flex flex-col gap-1">
-    <span class={labelClass}>Wait after the path (ms)</span>
-    <input
-      class={fieldClass}
-      type="number"
-      min="0"
-      step="100"
-      value={line.waitAfterMs ?? 0}
-      disabled={line.locked}
-      oninput={(event) =>
-        edit("wait", (path) => ({
-          ...path,
-          waitAfterMs: Math.max(0, Number(event.currentTarget.value) || 0),
-        }))}
-    />
-  </label>
-
-  <ColorField
-    label="Color"
-    value={line.color}
-    presets={PATH_COLORS}
-    disabled={line.locked}
-    onchange={(color) => edit("color", (path) => ({ ...path, color }))}
-  />
-
+  <!-- Points as a coordinate table. -->
   <div class="flex flex-col gap-1.5">
     <div class="flex items-center justify-between">
-      <span class={labelClass}>Points</span>
+      <span class="mm-label">Waypoints</span>
       {#if !throughPoints}
-        <Button
-          size="sm"
-          variant="ghost"
+        <button
+          type="button"
+          class="mm-text-link"
           disabled={line.locked}
           title="Add control point (A)"
-          onclick={() => editor.addControlPoint()}
+          onclick={() => editor.addControlPoint()}>Control point</button
         >
-          <Plus class="size-3.5" /> Control point
-        </Button>
       {/if}
     </div>
-
-    <div
-      class="grid grid-cols-[2.75rem_1fr_1fr_auto] items-center gap-x-2 gap-y-1"
-    >
+    <div class="mm-table" role="table" aria-label="Path points">
+      <div class="mm-table-row mm-table-head" role="row">
+        <span role="columnheader">Pt</span>
+        <span role="columnheader">X in</span>
+        <span role="columnheader">Y in</span>
+        <span role="columnheader"></span>
+      </div>
       {#each rows as row (row.index)}
         {@const locked = Boolean(line.locked || row.point.locked)}
         {@const selected = index === row.index}
-        <span
-          class={[
-            "rounded-md py-1 text-center font-mono text-xs",
-            selected ? "bg-primary/15 text-primary" : "text-body",
-          ]}
+        <div
+          class={["mm-table-row", selected && "mm-table-row--selected"]}
+          role="row"
         >
-          {row.label}
-        </span>
-        {#each ["x", "y"] as const as axis (axis)}
-          <input
-            class={[
-              fieldClass,
-              "font-mono [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none",
-            ]}
-            type="number"
-            min="0"
-            max={FIELD_SIZE}
-            {step}
-            aria-label={`${row.label} ${axis.toUpperCase()}`}
-            value={Number(row.point[axis].toFixed(2))}
-            disabled={locked}
-            onfocus={() => (editor.selectedPointIndex = row.index)}
-            oninput={(event) => {
-              const value = numberFrom(event.currentTarget);
-              if (value !== null) movePoint(row.index, { [axis]: value });
-            }}
-          />
-        {/each}
-        <div class="flex">
-          <IconButton
-            label={row.point.locked ? "Unlock point" : "Lock point"}
-            size="sm"
-            active={Boolean(row.point.locked)}
-            disabled={line.locked}
-            onclick={() => toggleLock(row.index, row.point)}
-          >
-            {#if row.point.locked}<Lock />{:else}<LockOpen />{/if}
-          </IconButton>
-          {#if row.index > 0}
-            <IconButton
-              label={throughPoints
-                ? "Delete through point"
-                : "Delete control point"}
-              size="sm"
-              class="hover:text-danger!"
+          <span class="mm-table-key" role="cell">{row.label}</span>
+          {#each ["x", "y"] as const as axis (axis)}
+            <input
+              class="mm-cell-input [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+              type="number"
+              min="0"
+              max={FIELD_SIZE}
+              {step}
+              aria-label={`${row.label} ${axis.toUpperCase()}`}
+              value={Number(row.point[axis].toFixed(2))}
               disabled={locked}
-              onclick={() => {
-                editor.selectedPointIndex = row.index;
-                editor.deleteSelectedPoint();
+              onfocus={() => (editor.selectedPointIndex = row.index)}
+              oninput={(event) => {
+                const value = numberFrom(event.currentTarget);
+                if (value !== null) movePoint(row.index, { [axis]: value });
               }}
+            />
+          {/each}
+          <span class="flex items-center justify-end" role="cell">
+            <IconButton
+              label={row.point.locked ? "Unlock point" : "Lock point"}
+              size="sm"
+              active={Boolean(row.point.locked)}
+              disabled={line.locked}
+              onclick={() => toggleLock(row.index, row.point)}
             >
-              <X />
+              {#if row.point.locked}<Lock />{:else}<LockOpen />{/if}
             </IconButton>
-          {:else}
-            <span class="size-7"></span>
-          {/if}
+            {#if row.index > 0}
+              <IconButton
+                label={throughPoints
+                  ? "Delete through point"
+                  : "Delete control point"}
+                size="sm"
+                class="hover:text-danger!"
+                disabled={locked}
+                onclick={() => {
+                  editor.selectedPointIndex = row.index;
+                  editor.deleteSelectedPoint();
+                }}
+              >
+                <X />
+              </IconButton>
+            {:else}
+              <span class="size-7"></span>
+            {/if}
+          </span>
         </div>
       {/each}
     </div>
   </div>
 
   <div class="flex flex-col gap-2">
-    <span class={labelClass}>Heading</span>
-    <div class="flex flex-wrap items-center gap-2 text-sm text-body">
-      <HeadingControls
-        heading={line.heading}
-        locked={line.locked}
-        onChange={(heading) =>
-          edit("heading", (path) => ({ ...path, heading }))}
-      />
-    </div>
+    <span class="mm-label">Heading</span>
+    <HeadingControls
+      heading={line.heading}
+      locked={line.locked}
+      onChange={(heading) => edit("heading", (path) => ({ ...path, heading }))}
+    />
   </div>
+
+  <PathVariants {line} {settings} />
 </div>

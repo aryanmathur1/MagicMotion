@@ -5,6 +5,10 @@
   import { showToast } from "../../toast";
   import Button from "../ui/Button.svelte";
   import { labelClass } from "../ui/styles";
+  import {
+    CLASSIC_ROBOT_IMAGE,
+    DEFAULT_ROBOT_IMAGE,
+  } from "../../../config/defaults";
 
   interface Props {
     settings: Settings;
@@ -12,15 +16,19 @@
 
   let { settings = $bindable() }: Props = $props();
 
-  const DEFAULT_ROBOT_IMAGE = "/robot.png";
   const POTATO_IMAGE = "/JefferyThePotato.png";
   const DUCK_IMAGE = "/MecanumDuck.png";
 
   const presets = [
     {
       src: DEFAULT_ROBOT_IMAGE,
-      label: "Default",
-      hint: "Use the default robot image",
+      label: "MagicBot",
+      hint: "The default: Metal Magic's purple mecanum bot",
+    },
+    {
+      src: CLASSIC_ROBOT_IMAGE,
+      label: "Classic",
+      hint: "The original pink robot",
     },
     {
       src: POTATO_IMAGE,
@@ -103,6 +111,9 @@
       {#if customImage === POTATO_IMAGE}
         <p class="font-medium text-heading">Jeffery the Potato Active!</p>
         <p class="text-body">Best. Robot. Ever. 🥔</p>
+      {:else if customImage === CLASSIC_ROBOT_IMAGE}
+        <p class="font-medium text-heading">Classic robot</p>
+        <p class="text-body">The original pink outline.</p>
       {:else if customImage === DUCK_IMAGE}
         <p class="font-medium text-heading">Mecanum Duck Active!</p>
         <p class="text-body">Quack Quack</p>
@@ -115,7 +126,8 @@
           {customImage.substring(0, 30)}...
         </p>
       {:else}
-        <p class="text-body">Using the default robot image</p>
+        <p class="font-medium text-heading">MagicBot Active!</p>
+        <p class="text-body">The default. Metal Magic #23362, ready to roll.</p>
       {/if}
     </div>
   </div>

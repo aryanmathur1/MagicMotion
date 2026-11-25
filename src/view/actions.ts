@@ -345,16 +345,9 @@ export function createActions(deps: ActionDeps): Action[] {
       run: toggleProtractor,
     },
     {
-      id: "view.leftPanel",
-      group: "View",
-      title: "Toggle layers panel",
-      keys: ["mod+["],
-      run: () => layout.toggle("left"),
-    },
-    {
       id: "view.rightPanel",
       group: "View",
-      title: "Toggle inspector",
+      title: "Toggle side panel",
       keys: ["mod+]"],
       run: () => layout.toggle("right"),
     },

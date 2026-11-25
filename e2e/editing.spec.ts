@@ -109,20 +109,22 @@ test("the session survives a reload", async ({ page }) => {
   await expectSelectedPoint(page, moved);
 });
 
-test("clicking empty field shows the project, and Escape does too", async ({
+test("clicking empty field clears the editor, and Escape does too", async ({
   page,
 }) => {
   await openApp(page);
-  await expect(page.getByRole("heading", { name: "Path" })).toBeVisible();
+  const editing = page.getByText("Editing", { exact: true });
+  const empty = page.getByText("Select a path on the field", { exact: false });
+  await expect(editing).toBeVisible();
 
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("heading", { name: "Project" })).toBeVisible();
+  await expect(empty).toBeVisible();
 
   await page.locator(ENDPOINT).click();
-  await expect(page.getByRole("heading", { name: "Path" })).toBeVisible();
+  await expect(editing).toBeVisible();
   const field = (await page.getByRole("application").boundingBox())!;
   await page.mouse.click(field.x + 10, field.y + field.height - 10);
-  await expect(page.getByRole("heading", { name: "Project" })).toBeVisible();
+  await expect(empty).toBeVisible();
 });
 
 test("the command palette runs an action", async ({ page }) => {
@@ -139,7 +141,7 @@ test("duplicate mirrored opens a mirrored copy", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Duplicate mirrored…" }).click();
   await page.getByRole("button", { name: "Create" }).click();
   await expect(
-    page.getByRole("button", { name: "path_mirrored.pp.json" }),
+    page.getByRole("tab", { name: /path_mirrored/, selected: true }),
   ).toBeVisible();
   // The field is 141.5" wide, so x = 56 lands on 85.5.
   await page.locator(ENDPOINT).click();

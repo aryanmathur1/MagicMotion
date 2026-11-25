@@ -1,3 +1,4 @@
+import { DEFAULT_ROBOT_IMAGE } from "../../config/defaults";
 import type {
   BasePoint,
   Path,
@@ -59,7 +60,9 @@ export async function renderPathGif(request: GifRequest): Promise<Blob> {
     loadImage(request.fieldImageSrc).catch(() =>
       loadImage("/fields/decode.webp"),
     ),
-    loadImage(request.robotImageSrc).catch(() => loadImage("/robot.png")),
+    loadImage(request.robotImageSrc).catch(() =>
+      loadImage(DEFAULT_ROBOT_IMAGE),
+    ),
   ]);
 
   const background = document.createElement("canvas");

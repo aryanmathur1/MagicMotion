@@ -60,6 +60,13 @@ export const FIELD_SCHEME_IMAGES: Record<
 /**
  * Default settings
  */
+/** MagicBot, Metal Magic's purple mecanum box, is the robot out of the box. */
+export const DEFAULT_ROBOT_IMAGE = "/MagicBot.svg";
+/** The original pink robot, still offered as a preset. */
+export const CLASSIC_ROBOT_IMAGE = "/robot-classic.png";
+/** What the default used to be; saved settings that still say so get MagicBot. */
+export const LEGACY_DEFAULT_ROBOT_IMAGE = "/robot.png";
+
 export const DEFAULT_SETTINGS: Settings = {
   forwardVelocity: 75,
   strafeVelocity: 65,
@@ -71,7 +78,7 @@ export const DEFAULT_SETTINGS: Settings = {
   maxAcceleration: 50,
   maxDeceleration: 50,
   fieldMap: "biobuzz.webp",
-  robotImage: "/robot.png",
+  robotImage: DEFAULT_ROBOT_IMAGE,
   showGhostPaths: false,
   showOnionLayers: false,
   onionLayerSpacing: 3, // inches between each robot body trace

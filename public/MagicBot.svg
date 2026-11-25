@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 160" width="220" height="160">
+  <!-- MagicBot: a purple box filling the robot's full footprint, with four
+       mecanum wheels inside it. Front faces right (+x). -->
+  <defs>
+    <pattern id="rollersA" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="7" height="7" fill="#2a2433"/>
+      <rect width="3" height="7" fill="#5a5266"/>
+    </pattern>
+    <pattern id="rollersB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="7" height="7" fill="#2a2433"/>
+      <rect width="3" height="7" fill="#5a5266"/>
+    </pattern>
+  </defs>
+
+  <!-- The box, edge to edge -->
+  <rect x="2" y="2" width="216" height="156" rx="8" fill="#6a33b0" stroke="#2a1342" stroke-width="4"/>
+
+  <!-- Mecanum wheels inside the frame, rollers in the X pattern -->
+  <g stroke="#120a1c" stroke-width="2.5">
+    <rect x="16" y="14" width="52" height="26" rx="5" fill="url(#rollersA)"/>
+    <rect x="152" y="14" width="52" height="26" rx="5" fill="url(#rollersB)"/>
+    <rect x="16" y="120" width="52" height="26" rx="5" fill="url(#rollersB)"/>
+    <rect x="152" y="120" width="52" height="26" rx="5" fill="url(#rollersA)"/>
+  </g>
+</svg>

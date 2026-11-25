@@ -1,6 +1,11 @@
 <script lang="ts">
   import type { BasePoint, Settings } from "../types";
-  import { FIELD_SIZE, LINE_WIDTH, type ColorScheme } from "../config/defaults";
+  import {
+    DEFAULT_ROBOT_IMAGE,
+    FIELD_SIZE,
+    LINE_WIDTH,
+    type ColorScheme,
+  } from "../config/defaults";
   import { gridSize, showGrid, snapToGrid } from "../stores";
   import {
     pointAt,
@@ -70,7 +75,7 @@
   let stageWidth = $state(FIELD_SIZE);
   let stageHeight = $state(FIELD_SIZE);
   $effect.pre(() => {
-    pixels = Math.max(1, Math.floor(Math.min(stageWidth, stageHeight) - 16));
+    pixels = Math.max(1, Math.floor(Math.min(stageWidth, stageHeight) - 48));
   });
   let viewport = $derived(createViewport(pixels));
   let { x, y } = $derived(viewport);
@@ -104,9 +109,19 @@
         }),
     ),
   );
+  /** Where the robot is right now, always on screen. */
+  let hud = $derived.by(() => {
+    const pose = playback.robotPose;
+    return [
+      { label: "X", value: pose.x.toFixed(1) },
+      { label: "Y", value: pose.y.toFixed(1) },
+      { label: "H", value: `${pose.heading.toFixed(0)}°` },
+      { label: "t", value: pose.t?.toFixed(2) ?? "–" },
+    ];
+  });
   let obstaclesOn = $derived(Boolean(settings.experimentalFeatures?.obstacles));
   let fieldMapSrc = $derived(fieldMapSource(settings, scheme));
-  let robotImageSrc = $derived(settings.robotImage || "/robot.png");
+  let robotImageSrc = $derived(settings.robotImage || DEFAULT_ROBOT_IMAGE);
   let loadedFieldMap = $state("");
   let loadedRobotImage = $state("");
   let assetsReady = $derived(
@@ -395,14 +410,23 @@
   }
 </script>
 
-<main class="flex min-h-0 flex-col gap-2 bg-base p-3">
+<main class="mm-stage flex min-h-0 flex-col">
   <div
-    class="relative flex min-h-0 flex-1 items-center justify-center rounded-md bg-base"
+    class="relative flex min-h-0 flex-1 items-center justify-center"
     bind:clientWidth={stageWidth}
     bind:clientHeight={stageHeight}
   >
-    <div class="absolute top-2 left-2 z-50"><ToolRail /></div>
-    <div class="absolute top-2 right-2 z-50"><FieldViewToggles /></div>
+    <div class="absolute top-3 left-3 z-50"><ToolRail /></div>
+    <div class="absolute top-3 right-3 z-50"><FieldViewToggles /></div>
+    <div class="mm-hud absolute bottom-3 left-3 z-50" aria-label="Robot pose">
+      <span class="mm-hud-title">Robot</span>
+      {#each hud as item (item.label)}
+        <span class="mm-hud-cell">
+          <span class="mm-hud-key">{item.label}</span>
+          <span class="mm-hud-value">{item.value}</span>
+        </span>
+      {/each}
+    </div>
     <img
       src="/mm-logo.svg"
       alt=""
@@ -410,257 +434,261 @@
       draggable="false"
     />
 
-    <div
-      bind:this={element}
-      class="relative overflow-clip rounded-lg bg-base select-none"
-      role="application"
-      style={`width: ${pixels}px; height: ${pixels}px; max-width: 100%; max-height: 100%; aspect-ratio: 1 / 1; -webkit-touch-callout: none;`}
-      oncontextmenu={onContextMenu}
-    >
-      <FieldMapImage
-        src={fieldMapSrc}
-        fieldMapName={settings.fieldMap}
-        onSettled={() => (loadedFieldMap = fieldMapSrc)}
-      />
-
-      <svg
-        class="pointer-events-none absolute inset-0 z-15"
-        viewBox={`0 0 ${FIELD_SIZE} ${FIELD_SIZE}`}
-        width={pixels}
-        height={pixels}
-        aria-hidden="true"
+    <div class="mm-field-frame">
+      <div
+        bind:this={element}
+        class="relative overflow-clip rounded-sm bg-base select-none"
+        role="application"
+        style={`width: ${pixels}px; height: ${pixels}px; max-width: 100%; max-height: 100%; aspect-ratio: 1 / 1; -webkit-touch-callout: none;`}
+        oncontextmenu={onContextMenu}
       >
-        <g transform={`matrix(1 0 0 -1 0 ${FIELD_SIZE})`}>
-          {#each doc.fieldPoints as point, i (i)}
-            <circle
-              cx={point.x}
-              cy={point.y}
-              r={(Math.max(0.6, point.radius ?? 2.2) * FIELD_SIZE) / pixels}
-              fill={point.color || FIELD_POINT_COLOR}
-              opacity={Math.max(0, Math.min(1, point.opacity ?? 1))}
+        <FieldMapImage
+          src={fieldMapSrc}
+          fieldMapName={settings.fieldMap}
+          onSettled={() => (loadedFieldMap = fieldMapSrc)}
+        />
+
+        <svg
+          class="pointer-events-none absolute inset-0 z-15"
+          viewBox={`0 0 ${FIELD_SIZE} ${FIELD_SIZE}`}
+          width={pixels}
+          height={pixels}
+          aria-hidden="true"
+        >
+          <g transform={`matrix(1 0 0 -1 0 ${FIELD_SIZE})`}>
+            {#each doc.fieldPoints as point, i (i)}
+              <circle
+                cx={point.x}
+                cy={point.y}
+                r={(Math.max(0.6, point.radius ?? 2.2) * FIELD_SIZE) / pixels}
+                fill={point.color || FIELD_POINT_COLOR}
+                opacity={Math.max(0, Math.min(1, point.opacity ?? 1))}
+              />
+            {/each}
+          </g>
+        </svg>
+
+        {#if editor.tool === "coordinate" && editor.coordinateHover}
+          <div
+            class="pointer-events-none absolute z-40 -translate-x-1/2 -translate-y-full rounded bg-black/85 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-white shadow"
+            style={`left: ${x(editor.coordinateHover.x)}px; top: ${y(editor.coordinateHover.y)}px;`}
+          >
+            <span class="mr-1 text-primary">+</span>
+            {editor.coordinateHover.x.toFixed(2)}, {editor.coordinateHover.y.toFixed(
+              2,
+            )}
+          </div>
+        {/if}
+
+        <MathTools
+          {x}
+          {y}
+          fieldElement={element}
+          robotXY={sprite(playback.robotPose).xy}
+        />
+
+        {#if overlays.active}
+          {#each playback.overlayPoses as pose, index (index)}
+            {@const { xy, heading } = sprite(pose)}
+            <RobotSprite
+              {xy}
+              {heading}
+              widthPx={x(settings.rLength)}
+              heightPx={x(settings.rWidth)}
+              {settings}
+              alt="Robot {index + 1}"
+              zIndex={20 - index}
+              arrowZIndex={20 - index}
+              opacity={1 - index * 0.15}
+              arrowId="arrowhead-{index}"
+              onImageSettled={() => (loadedRobotImage = robotImageSrc)}
             />
           {/each}
-        </g>
-      </svg>
-
-      {#if editor.tool === "coordinate" && editor.coordinateHover}
-        <div
-          class="pointer-events-none absolute z-40 -translate-x-1/2 -translate-y-full rounded bg-black/85 px-2 py-1 text-[11px] font-medium whitespace-nowrap text-white shadow"
-          style={`left: ${x(editor.coordinateHover.x)}px; top: ${y(editor.coordinateHover.y)}px;`}
-        >
-          <span class="mr-1 text-primary">+</span>
-          {editor.coordinateHover.x.toFixed(2)}, {editor.coordinateHover.y.toFixed(
-            2,
-          )}
-        </div>
-      {/if}
-
-      <MathTools
-        {x}
-        {y}
-        fieldElement={element}
-        robotXY={sprite(playback.robotPose).xy}
-      />
-
-      {#if overlays.active}
-        {#each playback.overlayPoses as pose, index (index)}
-          {@const { xy, heading } = sprite(pose)}
+        {:else}
+          {@const { xy, heading } = sprite(playback.robotPose)}
           <RobotSprite
             {xy}
             {heading}
             widthPx={x(settings.rLength)}
             heightPx={x(settings.rWidth)}
             {settings}
-            alt="Robot {index + 1}"
-            zIndex={20 - index}
-            arrowZIndex={20 - index}
-            opacity={1 - index * 0.15}
-            arrowId="arrowhead-{index}"
+            alt="Robot"
+            zIndex={20}
+            arrowZIndex={21}
+            arrowId="arrowhead-main"
             onImageSettled={() => (loadedRobotImage = robotImageSrc)}
           />
-        {/each}
-      {:else}
-        {@const { xy, heading } = sprite(playback.robotPose)}
-        <RobotSprite
-          {xy}
-          {heading}
-          widthPx={x(settings.rLength)}
-          heightPx={x(settings.rWidth)}
-          {settings}
-          alt="Robot"
-          zIndex={20}
-          arrowZIndex={21}
-          arrowId="arrowhead-main"
-          onImageSettled={() => (loadedRobotImage = robotImageSrc)}
-        />
-      {/if}
+        {/if}
 
-      <svg
-        class={[
-          "absolute inset-0 z-30",
-          editor.tool !== "select" && "cursor-crosshair",
-          drag && "cursor-grabbing",
-        ]}
-        viewBox={`0 0 ${FIELD_SIZE} ${FIELD_SIZE}`}
-        width={pixels}
-        height={pixels}
-        role="presentation"
-        onpointerdown={onPointerDown}
-        onpointermove={onPointerMove}
-        onpointerup={onPointerUp}
-        onlostpointercapture={onPointerUp}
-        onpointerleave={() => (editor.coordinateHover = null)}
-        ondblclick={onDoubleClick}
-      >
-        <g transform={`matrix(1 0 0 -1 0 ${FIELD_SIZE})`}>
-          {#if obstaclesOn}
-            <Obstacles
-              shapes={doc.shapes}
-              selectedId={editor.selectedShape?.id}
-              onShapeDown={onShapePress}
-              onVertexDown={(address, event) => {
-                if (editor.tool !== "select" || address.kind !== "vertex") {
-                  return;
-                }
-                onShapePress(address.shapeId, event);
-                if (event.button === 0) {
-                  beginDrag({ kind: "project", address }, event);
-                }
-              }}
-            />
-          {/if}
+        <svg
+          class={[
+            "absolute inset-0 z-30",
+            editor.tool !== "select" && "cursor-crosshair",
+            drag && "cursor-grabbing",
+          ]}
+          viewBox={`0 0 ${FIELD_SIZE} ${FIELD_SIZE}`}
+          width={pixels}
+          height={pixels}
+          role="presentation"
+          onpointerdown={onPointerDown}
+          onpointermove={onPointerMove}
+          onpointerup={onPointerUp}
+          onlostpointercapture={onPointerUp}
+          onpointerleave={() => (editor.coordinateHover = null)}
+          ondblclick={onDoubleClick}
+        >
+          <g transform={`matrix(1 0 0 -1 0 ${FIELD_SIZE})`}>
+            {#if obstaclesOn}
+              <Obstacles
+                shapes={doc.shapes}
+                selectedId={editor.selectedShape?.id}
+                onShapeDown={onShapePress}
+                onVertexDown={(address, event) => {
+                  if (editor.tool !== "select" || address.kind !== "vertex") {
+                    return;
+                  }
+                  onShapePress(address.shapeId, event);
+                  if (event.button === 0) {
+                    beginDrag({ kind: "project", address }, event);
+                  }
+                }}
+              />
+            {/if}
 
-          {#if ghost.length >= 3}
-            <path
-              d={polylinePath(ghost, true)}
-              fill={GHOST_COLOR}
-              stroke={GHOST_COLOR}
-              stroke-width={0.5}
-              opacity={0.15}
-              pointer-events="none"
-            />
-          {/if}
-          {#each overlayGhosts as outline, index (index)}
-            {#if outline.length >= 3}
+            {#if ghost.length >= 3}
               <path
-                d={polylinePath(outline, true)}
-                fill={overlays.items[index]?.color ?? GHOST_COLOR}
-                stroke={overlays.items[index]?.color ?? GHOST_COLOR}
+                d={polylinePath(ghost, true)}
+                fill={GHOST_COLOR}
+                stroke={GHOST_COLOR}
                 stroke-width={0.5}
                 opacity={0.15}
                 pointer-events="none"
               />
             {/if}
-          {/each}
-          {#each onionLayers as layer, index (index)}
-            <path
-              d={polylinePath(layer.corners, true)}
-              fill="none"
-              stroke={settings.onionColor || "#dc2626"}
-              stroke-width={0.28}
-              opacity={0.9}
-              pointer-events="none"
-            />
-          {/each}
-
-          {#if penPreview.length >= 2}
-            <path
-              d={polylinePath(penPreview)}
-              fill="none"
-              stroke={PEN_PREVIEW_COLOR}
-              stroke-width={LINE_WIDTH * 0.9}
-              stroke-dasharray="0.6 0.6"
-              opacity={0.35}
-              pointer-events="none"
-            />
-          {/if}
-
-          {#if overlays.active}
-            {#each overlays.items as overlay, index (overlay.filePath)}
-              <PathStrokes
-                startPoint={overlay.doc.startPoint}
-                lines={overlay.doc.lines}
-                idPrefix={`additional-path-${index}-line`}
-                color={overlay.color}
-                opacity={(settings.pathOpacity || 1) * (1 - index * 0.1)}
-                honorLocked={false}
+            {#each overlayGhosts as outline, index (index)}
+              {#if outline.length >= 3}
+                <path
+                  d={polylinePath(outline, true)}
+                  fill={overlays.items[index]?.color ?? GHOST_COLOR}
+                  stroke={overlays.items[index]?.color ?? GHOST_COLOR}
+                  stroke-width={0.5}
+                  opacity={0.15}
+                  pointer-events="none"
+                />
+              {/if}
+            {/each}
+            {#each onionLayers as layer, index (index)}
+              <path
+                d={polylinePath(layer.corners, true)}
+                fill="none"
+                stroke={settings.onionColor || "#dc2626"}
+                stroke-width={0.28}
+                opacity={0.9}
+                pointer-events="none"
               />
             {/each}
-            {#each overlays.items as overlay, index (overlay.filePath)}
+
+            {#if penPreview.length >= 2}
+              <path
+                d={polylinePath(penPreview)}
+                fill="none"
+                stroke={PEN_PREVIEW_COLOR}
+                stroke-width={LINE_WIDTH * 0.9}
+                stroke-dasharray="0.6 0.6"
+                opacity={0.35}
+                pointer-events="none"
+              />
+            {/if}
+
+            {#if overlays.active}
+              {#each overlays.items as overlay, index (overlay.filePath)}
+                <PathStrokes
+                  startPoint={overlay.doc.startPoint}
+                  lines={overlay.doc.lines}
+                  idPrefix={`additional-path-${index}-line`}
+                  color={overlay.color}
+                  opacity={(settings.pathOpacity || 1) * (1 - index * 0.1)}
+                  honorLocked={false}
+                />
+              {/each}
+              {#each overlays.items as overlay, index (overlay.filePath)}
+                <PathMarkers
+                  startPoint={overlay.doc.startPoint}
+                  lines={overlay.doc.lines}
+                  idPrefix={`additional-path-${index}-point`}
+                  color={overlay.color}
+                  radiusScale={0.9}
+                  opacity={0.8}
+                  onPointDown={(address, _locked, event) => {
+                    if (editor.tool !== "select") return;
+                    event.stopPropagation();
+                    beginDrag({ kind: "overlay", index, address }, event);
+                  }}
+                />
+              {/each}
+            {:else}
+              {#each variantGhosts as ghost (ghost.id)}
+                <PathStrokes
+                  startPoint={ghost.start}
+                  lines={[ghost.path]}
+                  idPrefix={`variant-${ghost.id}`}
+                  dash="0.01 1.5"
+                  opacity={ghost.focused ? 0.9 : 0.6}
+                  honorLocked={false}
+                />
+              {/each}
+              <PathStrokes
+                startPoint={doc.startPoint}
+                lines={doc.lines}
+                idPrefix="line"
+                opacity={settings.pathOpacity || 1}
+                selectedId={editor.selectedLineId}
+                {onSegmentDown}
+              />
+              {#each collisionMarks as mark, index (index)}
+                <path
+                  d={polylinePath(mark.trace)}
+                  fill="none"
+                  stroke={COLLISION_COLOR}
+                  stroke-width={LINE_WIDTH * 2.2}
+                  stroke-linecap="round"
+                  opacity={0.55}
+                  pointer-events="none"
+                />
+                <path
+                  d={polylinePath(mark.footprint, true)}
+                  fill="none"
+                  stroke={COLLISION_COLOR}
+                  stroke-width={0.35}
+                  stroke-dasharray="1 0.6"
+                  pointer-events="none"
+                />
+              {/each}
               <PathMarkers
-                startPoint={overlay.doc.startPoint}
-                lines={overlay.doc.lines}
-                idPrefix={`additional-path-${index}-point`}
-                color={overlay.color}
-                radiusScale={0.9}
-                opacity={0.8}
-                onPointDown={(address, _locked, event) => {
-                  if (editor.tool !== "select") return;
-                  event.stopPropagation();
-                  beginDrag({ kind: "overlay", index, address }, event);
+                startPoint={doc.startPoint}
+                lines={doc.lines}
+                idPrefix="point"
+                selection={{
+                  lineId: editor.selectedLineId,
+                  index: editor.selectedPointIndex,
                 }}
+                showAll={settings.showAllPoints}
+                onPointDown={onProjectPointDown}
               />
-            {/each}
-          {:else}
-            {#each variantGhosts as ghost (ghost.id)}
-              <PathStrokes
-                startPoint={ghost.start}
-                lines={[ghost.path]}
-                idPrefix={`variant-${ghost.id}`}
-                dash="0.01 1.5"
-                opacity={ghost.focused ? 0.9 : 0.6}
-                honorLocked={false}
-              />
-            {/each}
-            <PathStrokes
-              startPoint={doc.startPoint}
-              lines={doc.lines}
-              idPrefix="line"
-              opacity={settings.pathOpacity || 1}
-              selectedId={editor.selectedLineId}
-              {onSegmentDown}
-            />
-            {#each collisionMarks as mark, index (index)}
-              <path
-                d={polylinePath(mark.trace)}
-                fill="none"
-                stroke={COLLISION_COLOR}
-                stroke-width={LINE_WIDTH * 2.2}
-                stroke-linecap="round"
-                opacity={0.55}
-                pointer-events="none"
-              />
-              <path
-                d={polylinePath(mark.footprint, true)}
-                fill="none"
-                stroke={COLLISION_COLOR}
-                stroke-width={0.35}
-                stroke-dasharray="1 0.6"
-                pointer-events="none"
-              />
-            {/each}
-            <PathMarkers
-              startPoint={doc.startPoint}
-              lines={doc.lines}
-              idPrefix="point"
-              selection={{
-                lineId: editor.selectedLineId,
-                index: editor.selectedPointIndex,
-              }}
-              showAll={settings.showAllPoints}
-              onPointDown={onProjectPointDown}
-            />
-          {/if}
-        </g>
-      </svg>
+            {/if}
+          </g>
+        </svg>
 
-      {#if !assetsReady}
-        <FieldLoadingOverlay />
-      {/if}
+        {#if !assetsReady}
+          <FieldLoadingOverlay />
+        {/if}
+      </div>
     </div>
   </div>
 
-  <PlaybackBar />
+  <div class="border-t border-border bg-surface px-4 py-3">
+    <PlaybackBar />
+  </div>
 </main>
 
 {#if menu}

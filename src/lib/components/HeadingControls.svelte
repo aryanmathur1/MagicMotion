@@ -1,7 +1,7 @@
 <script lang="ts">
   import PiecewiseHeadingEditor from "./PiecewiseHeadingEditor.svelte";
   import Toggle from "./ui/Toggle.svelte";
-  import { fieldClass, labelClass } from "./ui/styles";
+  import { labelClass } from "./ui/styles";
   import { createDefaultPiecewiseHeadingInterpolation } from "../../utils/headingInterpolation";
   import type {
     Heading,
@@ -81,23 +81,17 @@
     return Number.isNaN(value) ? 0 : value;
   }
 
-  const degreeFieldClass = [fieldClass, "font-mono"];
+  const degreeFieldClass = "mm-cell-input mm-cell-input--boxed";
 </script>
 
 <div class="flex w-full flex-col gap-2">
-  <div
-    class="grid grid-cols-4 gap-0.5 rounded-lg border border-border bg-base p-0.5"
-    role="group"
-    aria-label="Heading type"
-  >
+  <div class="mm-tabs" role="group" aria-label="Heading type">
     {#each headingTypes as option (option.value)}
       <button
         type="button"
         class={[
-          "min-w-0 truncate rounded-md px-1 py-1 text-xs font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50",
-          heading.type === option.value
-            ? "bg-primary/15 text-primary"
-            : "text-body hover:bg-body/10 hover:text-heading",
+          "mm-tab-link",
+          heading.type === option.value && "mm-tab-link--active",
         ]}
         title={option.hint}
         aria-pressed={heading.type === option.value}

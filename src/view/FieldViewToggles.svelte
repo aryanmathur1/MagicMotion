@@ -8,7 +8,6 @@
     Ruler,
   } from "@lucide/svelte";
   import IconButton from "../lib/components/ui/IconButton.svelte";
-  import { surfaceClass } from "../lib/components/ui/styles";
   import {
     gridSize,
     protractorLockToRobot,
@@ -27,10 +26,10 @@
 </script>
 
 <div
-  class={[surfaceClass, "flex flex-col items-center gap-0.5 bg-surface/90 p-1"]}
+  class="mm-toolstrip"
   role="toolbar"
   aria-label="Field view"
-  aria-orientation="vertical"
+  aria-orientation="horizontal"
 >
   <IconButton
     label={$showGrid ? `Grid: ${$gridSize}" (G for the next size)` : "Grid (G)"}
