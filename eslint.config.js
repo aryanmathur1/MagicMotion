@@ -112,6 +112,7 @@ export default ts.config(
   {
     ignores: [
       "dist/",
+      ".vercel/",
       "out/",
       "public/",
       "node_modules/",
